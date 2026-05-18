@@ -5,232 +5,474 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Party Situation</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e12;
+    --surface: #16161c;
+    --surface2: #1e1e26;
+    --border: #2a2a36;
+    --text: #ddd8ce;
+    --text-dim: #888;
+    --text-quote: #e8dfc8;
+    --accent: #c4a15a;
+    --accent-dim: #6b5530;
+    --bad: #c0392b;
+    --good: #27ae60;
+    --neutral: #2980b9;
+  }
+
+  html { scroll-behavior: smooth; }
 
   body {
-    background: #1a1a1a;
-    color: #e8e0d0;
-    font-family: Georgia, 'Times New Roman', serif;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 2rem 1rem;
   }
 
-  #app {
-    max-width: 680px;
+  /* ── SCENE HEADER ── */
+  #scene-header {
     width: 100%;
+    height: 220px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.8s ease;
+    flex-shrink: 0;
   }
 
-  header {
+  #scene-header .scene-bg {
+    position: absolute; inset: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  /* Scene: kitchen */
+  .scene-kitchen { background: radial-gradient(ellipse at 60% 40%, #5c3210 0%, #2a1505 50%, #0e0903 100%); }
+  .scene-kitchen::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,180,80,0.015) 2px, rgba(255,180,80,0.015) 4px);
+  }
+
+  /* Scene: backyard */
+  .scene-backyard { background: radial-gradient(ellipse at 50% 80%, #0d2410 0%, #071508 50%, #020703 100%); }
+  .scene-backyard::after {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,255,255,0.06) 1px, transparent 1px),
+      radial-gradient(circle at 75% 15%, rgba(255,255,255,0.04) 1px, transparent 1px),
+      radial-gradient(circle at 45% 10%, rgba(255,255,255,0.05) 1px, transparent 1px),
+      radial-gradient(circle at 85% 35%, rgba(255,255,255,0.03) 1px, transparent 1px),
+      radial-gradient(circle at 10% 40%, rgba(255,255,255,0.04) 1px, transparent 1px);
+  }
+
+  /* Scene: front door / porch */
+  .scene-frontdoor { background: radial-gradient(ellipse at 50% 100%, #1a1a3a 0%, #0a0a1e 60%, #050510 100%); }
+  .scene-frontdoor::after {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(100,120,255,0.08) 0%, transparent 60%),
+      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(255,255,255,0.01) 60px, rgba(255,255,255,0.01) 61px);
+  }
+
+  /* Scene: street / exterior */
+  .scene-street { background: linear-gradient(180deg, #020206 0%, #050510 40%, #08080f 100%); }
+  .scene-street::after {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 70%, rgba(255,150,0,0.12) 0%, transparent 40%),
+      radial-gradient(ellipse at 80% 70%, rgba(255,150,0,0.08) 0%, transparent 30%),
+      radial-gradient(circle at 50% 20%, rgba(200,200,255,0.04) 0%, transparent 50%);
+  }
+
+  /* Scene: basement */
+  .scene-basement { background: radial-gradient(ellipse at 30% 60%, #1a0a05 0%, #0d0604 60%, #060402 100%); }
+  .scene-basement::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,100,0,0.02) 20px, rgba(255,100,0,0.02) 21px);
+  }
+
+  /* Scene: upstairs */
+  .scene-upstairs { background: radial-gradient(ellipse at 50% 30%, #14121e 0%, #0c0b14 60%, #080710 100%); }
+
+  /* Scene: hallway */
+  .scene-hallway { background: linear-gradient(180deg, #1a1208 0%, #0d0904 60%, #060502 100%); }
+
+  /* Scene: intro */
+  .scene-intro {
+    background: radial-gradient(ellipse at 50% 50%, #1a1520 0%, #0d0b12 60%, #080710 100%);
+  }
+
+  /* Scene overlay content */
+  #scene-header .scene-content {
+    position: absolute; inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 1rem 1.5rem;
+    background: linear-gradient(to top, rgba(14,14,18,0.95) 0%, rgba(14,14,18,0.4) 50%, transparent 100%);
+  }
+
+  #scene-icon {
+    font-size: 2.2rem;
+    margin-bottom: 0.4rem;
+    filter: drop-shadow(0 0 12px rgba(255,200,100,0.4));
+    transition: all 0.6s ease;
+  }
+
+  #scene-label {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    opacity: 0.8;
+  }
+
+  /* ── MAIN CONTENT ── */
+  #app {
+    width: 100%;
+    max-width: 720px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #game-wrap {
+    padding: 2rem 1.5rem 4rem;
+    flex: 1;
+  }
+
+  /* Title bar shown on intro */
+  #title-bar {
     text-align: center;
     margin-bottom: 2.5rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid #444;
   }
 
-  header h1 {
+  #title-bar h1 {
+    font-family: 'Raleway', sans-serif;
     font-size: 2rem;
-    letter-spacing: 0.05em;
+    font-weight: 300;
+    letter-spacing: 0.15em;
     color: #f0e8d8;
-    margin-bottom: 0.3rem;
   }
 
-  header .byline {
-    color: #888;
+  #title-bar .byline {
     font-style: italic;
-    font-size: 0.95rem;
+    color: var(--text-dim);
+    font-size: 1rem;
+    margin-top: 0.3rem;
   }
 
-  #passage-number {
-    font-size: 0.75rem;
-    color: #666;
-    text-align: right;
-    margin-bottom: 0.5rem;
-    font-family: monospace;
+  /* ── PASSAGE ── */
+  #game {
+    opacity: 1;
+    transition: opacity 0.25s ease;
   }
 
+  #game.fading { opacity: 0; }
+
+  #passage-tag {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  #passage-tag::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Story text */
   #passage-text {
-    line-height: 1.85;
-    font-size: 1.05rem;
+    font-size: 1.1rem;
+    line-height: 1.9;
+    color: var(--text);
   }
 
   #passage-text p {
-    margin-bottom: 1.1em;
+    margin-bottom: 1em;
+  }
+
+  /* Dialogue detection — paragraphs starting with " */
+  #passage-text p.is-dialogue {
+    color: var(--text-quote);
+    padding-left: 1rem;
+    border-left: 2px solid var(--accent-dim);
   }
 
   #passage-text .divider {
+    display: block;
     text-align: center;
-    color: #666;
-    margin: 1.2em 0;
-    letter-spacing: 0.3em;
+    color: var(--border);
+    margin: 1.5em 0;
+    letter-spacing: 0.4em;
   }
 
+  .note-ref {
+    font-size: 0.65em;
+    vertical-align: super;
+    color: var(--accent);
+    font-family: 'Raleway', sans-serif;
+  }
+
+  /* ── CHOICES ── */
   #choices {
-    margin-top: 2rem;
+    margin-top: 2.5rem;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.6rem;
   }
 
   .choice-btn {
-    background: #2a2a2a;
-    border: 1px solid #444;
-    color: #e8e0d0;
-    font-family: Georgia, serif;
-    font-size: 1rem;
-    padding: 0.85rem 1.2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 1.05rem;
+    padding: 1rem 1.4rem 1rem 1rem;
     text-align: left;
     cursor: pointer;
-    border-radius: 3px;
+    border-radius: 4px;
     line-height: 1.5;
-    transition: background 0.15s, border-color 0.15s;
+    transition: background 0.15s, border-color 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    animation: choice-in 0.3s ease both;
+  }
+
+  .choice-btn:nth-child(1) { animation-delay: 0.05s; }
+  .choice-btn:nth-child(2) { animation-delay: 0.12s; }
+  .choice-btn:nth-child(3) { animation-delay: 0.19s; }
+
+  @keyframes choice-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .choice-btn::before {
+    content: '›';
+    color: var(--accent);
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    line-height: 1;
   }
 
   .choice-btn:hover {
-    background: #333;
-    border-color: #888;
+    background: var(--surface2);
+    border-color: var(--accent-dim);
+    transform: translateX(3px);
   }
 
-  .choice-btn:active {
-    background: #3a3a3a;
+  .choice-btn:active { transform: translateX(1px); }
+
+  /* Continue button */
+  .continue-btn {
+    margin-top: 2rem;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.7rem 1.5rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: color 0.15s, border-color 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
+  .continue-btn:hover { color: var(--text); border-color: var(--text-dim); }
+  .continue-btn::after { content: '→'; }
+
+  /* ── END CARD ── */
   #end-card {
+    margin-top: 2.5rem;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  #end-card .end-bar {
+    height: 3px;
+    background: var(--bad);
+  }
+
+  #end-card.good .end-bar { background: var(--good); }
+  #end-card.neutral .end-bar { background: var(--neutral); }
+
+  #end-card .end-body {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    padding: 1.2rem 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  #end-card .end-icon { font-size: 1.5rem; }
+
+  #end-card .end-label {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* ── NOTES ── */
+  #notes-section {
     margin-top: 2rem;
     padding: 1.2rem 1.4rem;
-    border-left: 3px solid #c0392b;
-    background: #2a1a1a;
-  }
-
-  #end-card.good {
-    border-left-color: #27ae60;
-    background: #1a2a1a;
-  }
-
-  #end-card h2 {
-    font-size: 1.1rem;
-    letter-spacing: 0.15em;
-    margin-bottom: 0.5rem;
-  }
-
-  #end-card p {
-    font-size: 0.9rem;
-    color: #aaa;
-    line-height: 1.6;
-  }
-
-  #restart-btn {
-    display: inline-block;
-    margin-top: 1.5rem;
-    padding: 0.7rem 1.4rem;
-    background: none;
-    border: 1px solid #666;
-    color: #aaa;
-    font-family: Georgia, serif;
-    font-size: 0.9rem;
-    cursor: pointer;
-    border-radius: 3px;
-    transition: border-color 0.15s, color 0.15s;
-  }
-
-  #restart-btn:hover {
-    border-color: #aaa;
-    color: #e8e0d0;
-  }
-
-  #intro-card {
-    line-height: 1.85;
-    font-size: 1.05rem;
-  }
-
-  #intro-card p {
-    margin-bottom: 1.1em;
-  }
-
-  #intro-card h3 {
-    margin-bottom: 0.5em;
-    font-size: 1rem;
-    letter-spacing: 0.05em;
-  }
-
-  #start-btn {
-    display: inline-block;
-    margin-top: 1.5rem;
-    padding: 0.8rem 1.8rem;
-    background: none;
-    border: 1px solid #888;
-    color: #e8e0d0;
-    font-family: Georgia, serif;
-    font-size: 1rem;
-    cursor: pointer;
-    border-radius: 3px;
-    transition: border-color 0.15s;
-    letter-spacing: 0.05em;
-  }
-
-  #start-btn:hover { border-color: #ccc; }
-
-  .note-ref {
-    font-size: 0.7em;
-    vertical-align: super;
-    color: #888;
-  }
-
-  #notes-section {
-    margin-top: 2.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid #333;
-    font-size: 0.82rem;
-    color: #888;
-    line-height: 1.7;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.75;
   }
 
   #notes-section h3 {
-    color: #aaa;
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
     margin-bottom: 0.8rem;
+  }
+
+  #notes-section p { margin-bottom: 0.6em; }
+  #notes-section p:last-child { margin-bottom: 0; }
+
+  /* ── RESTART / START ── */
+  #restart-btn, #start-btn {
+    margin-top: 1.8rem;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.8rem 1.8rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  #start-btn {
+    color: var(--text);
+    border-color: var(--accent-dim);
+    display: block;
+    margin: 2rem auto 0;
     font-size: 0.85rem;
-    letter-spacing: 0.1em;
   }
 
-  #notes-section p {
-    margin-bottom: 0.7em;
+  #restart-btn:hover, #start-btn:hover {
+    color: var(--accent);
+    border-color: var(--accent);
   }
 
-  #breadcrumb {
-    font-size: 0.75rem;
-    color: #555;
-    font-family: monospace;
-    margin-bottom: 1.5rem;
-    word-break: break-all;
+  /* ── INTRO ── */
+  #intro-text {
+    font-size: 1.1rem;
+    line-height: 1.9;
+  }
+
+  #intro-text p { margin-bottom: 1em; }
+
+  #intro-text .intro-label {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 1.4rem;
+    display: block;
+  }
+
+  /* ── PROGRESS BAR ── */
+  #progress-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--border);
+    z-index: 100;
+  }
+
+  #progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  /* Responsive */
+  @media (min-width: 600px) {
+    #game-wrap { padding: 2.5rem 2.5rem 5rem; }
+    #scene-header { height: 260px; }
   }
 </style>
 </head>
 <body>
-<div id="app">
-  <header>
-    <h1>The Party Situation</h1>
-    <div class="byline">Ryan Cales</div>
-  </header>
-  <div id="game"></div>
+
+<div id="scene-header">
+  <div class="scene-bg" id="scene-bg"></div>
+  <div class="scene-content">
+    <div id="scene-icon">🏠</div>
+    <div id="scene-label">The Party Situation</div>
+  </div>
 </div>
 
-<script>
-const passages = {
-  intro: {
-    type: 'intro',
-    text: [
-      "Dear Reader,",
-      "This is a choose-your-own-adventure book about a party.",
-      "You are a recent high school graduate. Your brother Tommy, a rising senior at college, is throwing you a party at your mother's house, where you both live. There will be loads of people, loads of alcohol, and at some point, the police. The night will go a lot of ways depending on what you do.",
-      "<strong>Things this book teaches:</strong> what the Fourth Amendment protects at a front porch, what consent means at a doorway, when an officer can come inside and when they can't, what each charge costs, what to do when nothing else holds.",
-      "<strong>What this book doesn't teach:</strong> what police will actually do. What officers do with the law in the moment depends on who they are, who you are, and a lot the law doesn't control. You'll usually get cops who respect the rule you've cited — many people in similar situations don't get that version.",
-      "Good luck. Not the kind in the other books."
-    ]
-  },
+<div id="app">
+  <div id="game-wrap">
+    <div id="game"></div>
+  </div>
+</div>
 
+<div id="progress-bar"><div id="progress-fill"></div></div>
+
+<script>
+// ── SCENE CONFIG ──────────────────────────────────────────────────────────────
+const scenes = {
+  intro:     { cls: 'scene-intro',     icon: '🌙', label: 'The Party Situation' },
+  kitchen:   { cls: 'scene-kitchen',   icon: '🍺', label: 'The Kitchen' },
+  basement:  { cls: 'scene-basement',  icon: '🕯️', label: 'The Basement' },
+  backyard:  { cls: 'scene-backyard',  icon: '🌿', label: 'The Backyard' },
+  frontdoor: { cls: 'scene-frontdoor', icon: '🚪', label: 'The Front Door' },
+  street:    { cls: 'scene-street',    icon: '🚔', label: 'The Street' },
+  upstairs:  { cls: 'scene-upstairs',  icon: '🛏️', label: 'Upstairs' },
+  hallway:   { cls: 'scene-hallway',   icon: '💡', label: 'The Hallway' },
+};
+
+// ── PASSAGE DATA ──────────────────────────────────────────────────────────────
+const passages = {
   1: {
+    scene: 'kitchen',
     text: [
       "You're sitting at the kitchen table with your mother and your brother, Tommy, talking about the party Tommy is hosting for you later that night.",
       "\"Okay, you two,\" your mother says. \"I'm fine with this party, but please don't let it get out of hand. I know it's a big celebration, but it doesn't mean it has to be a blowout.\"",
@@ -257,12 +499,12 @@ const passages = {
   },
 
   2: {
+    scene: 'kitchen',
     text: [
       "You think for a second then nod.",
       "\"Yeah, it couldn't hurt,\" you say. \"Mom would probably want that to happen anyway, just so it doesn't look like we're having a rave or whatever. I'll call a couple of people. I know Joel's dad has that van, so he could probably get some people in that. I'll see what's up.\"",
       "\"Good call,\" Tommy says. \"Okay. You do that. I'm going to go outside and wait for Will.\"",
-      "You and your brother then get up from the table and he gives you a hi-five.",
-      "\"I'll be back later.\"",
+      "You and your brother then get up from the table and he gives you a hi-five. \"I'll be back later.\"",
       "\"Later,\" you say. Tommy then walks out of the kitchen.",
       "You pull out your cell phone and call Joel first. Joel is your best friend. You know that if anyone is going to be able to help you with picking people up, it's him. His phone rings.",
       "\"…Hello?\"",
@@ -278,19 +520,19 @@ const passages = {
       "\"Yeah, okay,\" Joel says. \"I think it'll work out. I'll call you back if it doesn't.\"",
       "\"Awesome. Thanks,\" you say.",
       "\"Yeah, no problem. I'm amped for tonight. It's gonna be ridiculous.\"",
-      "\"Yeah, it's going to be fun,\" you say. \"All right, I'll talk to you later.\"",
-      "\"Later.\" Then you hang up the phone.",
-      "You decide to check upstairs to make sure everything has been put away. You go to the second floor, first peering into the guestroom to see if everything is put away. You notice that the bed is made and your mom has laid out several sleeping bags and pillows for everyone. You shut the door to the guestroom and go to your room, looking around and seeing that everything able to be broken is put away. No one better be in my room, anyway, you think to yourself.",
-      "You turn on the TV in your room and watch for a while, then you hear the door slam open downstairs. You turn off the TV then quickly make your way downstairs."
+      "\"Yeah, it's going to be fun,\" you say. \"All right, I'll talk to you later.\" \"Later.\" Then you hang up the phone.",
+      "You decide to check upstairs to make sure everything has been put away. You go to the second floor, first peering into the guestroom — the bed is made and your mom has laid out several sleeping bags and pillows for everyone. You shut the door and go to your room, looking around and seeing that everything able to be broken is put away.",
+      "You turn on the TV in your room and watch for a while, then you hear the door slam open downstairs."
     ],
     auto: 3
   },
 
   3: {
+    scene: 'hallway',
     text: [
       "You stop at the landing on the stairs to see Tommy and Will struggling to get a keg in the house.",
       "\"Damn, man!\" Tommy says as he moans over the weight of the keg. \"Okay, sit it down for a sec.\"",
-      "\"Alright,\" Will says, out of breath. He is sweating a little: his long hair matted to his forehead and his shirt noticeably damp. \"Man! This thing is a ton.\"",
+      "\"Alright,\" Will says, out of breath. His long hair matted to his forehead and his shirt noticeably damp. \"Man! This thing is a ton.\"",
       "\"Yeah, no joke,\" Tommy says, slightly panting, hunched over his side of the keg. \"At least we're not bringing in two.\"",
       "You then approach them, your ears perking up at what was just mentioned.",
       "\"I thought you guys were getting two kegs for tonight?\" you ask.",
@@ -301,13 +543,11 @@ const passages = {
       "\"Oh no, it's okay,\" Tommy responds. \"This thing is a ton of beer.\"",
       "\"Yeah,\" Will says. \"And you high school kids will probably be done after three, anyway.\"",
       "\"Yeah, whatever,\" you say. \"Well everything seems to be fine, so I'm going to hang in my room until people get here. Let me know if you need anything.\"",
-      "\"Yeah, okay,\" Tommy says. He looks to Will: \"You ready, man?\"",
-      "Will sighs. \"Yeah, let's do this thing.\"",
       "You start walking back up the stairs as they try to move the keg into the kitchen. Now you're just waiting for the party to begin.",
       "<span class='divider'>* * *</span>",
-      "You hear a bunch of people downstairs being really loud, so you go down to the kitchen to see who has arrived. The kitchen is now filled with Tommy's friends. You know Zach and Heather, both standing around the counter in the middle of the kitchen drinking from Solo cups. Will is next to the keg at the far end of the kitchen, next to the table. He's pumping out beer for Tommy, while two other guys you don't know are around the keg holding empty cups. You can already smell the metallic scent fill the room as the liquid gets poured, and already a little spilled on the floor.",
+      "You hear a bunch of people downstairs being really loud, so you go down to the kitchen to see who has arrived. The kitchen is now filled with Tommy's friends. You know Zach and Heather, both standing around the counter drinking from Solo cups. Will is next to the keg at the far end of the kitchen. You can already smell the metallic scent fill the room as the liquid gets poured, and already a little spilled on the floor.",
       "\"Hey, everyone,\" you say.",
-      "\"Hey, it's the high school grad!\" Zach says. He runs up to you and high-fives you, then reaches his arm around you and gives you a half-hug. \"Congrats!\"",
+      "\"Hey, it's the high school grad!\" Zach says. He runs up to you and high-fives you. \"Congrats!\"",
       "Everyone in the room cheers.",
       "\"Ha, thanks,\" you say. You look to the two people you don't know, wave your hand and introduce yourself.",
       "\"Hey, I'm Bob.\"",
@@ -320,28 +560,28 @@ const passages = {
   },
 
   4: {
+    scene: 'kitchen',
     text: [
       "\"Yeah, why not?\" you say. \"No need to wait for all of my friends for one.\"",
       "\"Yeaaahhhhhhh!\" Zach says. \"Will—pour one for the grad.\"",
       "Will pumps the beer into a cup and walks it over to you. \"Here ya go.\"",
       "Tommy walks over and puts his arm around you. \"Everybody, let's toast. To a great night and to the best person I know. Cheers!\"",
       "Everyone raises their cups to toast you. \"Cheers!\" they all say.",
-      "You hold your cup up and then drink from it. You never drink, so the taste of the beer stings your tongue. You don't like it, but you're going to power through anyway. You have a little problem with swallowing because of the offensive taste: liquid drops down from the side of the cup as it's in your mouth and you gag a little. Everyone in the room laughs.",
-      "\"Hey, you love it!\" Zach says. He then starts a chant in the room: \"Chug it! Chug it! Chug it!\"",
-      "You keep the cup to your mouth and try to drink it all. You gag a little more, and alcohol spills on your shirt, but you get through the whole thing. You bring the cup down and groan in success, then you wipe your mouth to get the dripping beer off of your face. Cheers ring through the kitchen.",
-      "\"Haha, nice,\" Zach says to you. \"Want another one?\"",
-      "\"Not right now,\" you respond, a little out of breath from drinking so much so fast. \"You guys drink for me for a bit.\"",
+      "You hold your cup up and then drink from it. You never drink, so the taste of the beer stings your tongue. You don't like it, but you're going to power through anyway. Liquid drops down from the side of the cup as it's in your mouth and you gag a little. Everyone in the room laughs.",
+      "\"Hey, you love it!\" Zach says. He then starts a chant: \"Chug it! Chug it! Chug it!\"",
+      "You keep the cup to your mouth and try to drink it all. You gag a little more, and alcohol spills on your shirt, but you get through the whole thing. You bring the cup down and groan in success, then wipe your mouth. Cheers ring through the kitchen.",
+      "\"Haha, nice,\" Zach says. \"Want another one?\"",
+      "\"Not right now,\" you respond. \"You guys drink for me for a bit.\"",
       "\"Oh, will do,\" Will says as he high-fives Bob.",
       "The front doorbell rings. \"I'm going to go get that,\" you say.",
       "You walk out of the kitchen and make your way to the hall to answer the door. You open it and are greeted by all of your friends except Dave. Joel is standing in the front.",
-      "\"Hey, guys!\" you say.",
-      "\"Hey!\" they all say in unison.",
+      "\"Hey, guys!\" you say. \"Hey!\" they all say in unison.",
       "\"Did I bring the party, or did I bring the party?\" Joel says to you.",
       "Everyone starts walking in. You step outside for a second to check the parking. You see that two of Tommy's friends have parked on the street. The driveway isn't so packed. Joel's van is close to the basement entrance on the side of the house.",
       "\"You drunk already?\" Tom asks you, jokingly. \"You've got stuff all over you.\"",
       "You laugh. \"Yeah, I just had one, but it was a big one. I'm cool.\"",
       "\"Too cool,\" Corin says. \"Where is the beer?\"",
-      "You point down the hall. \"In the kitchen,\" you say. \"Tommy's friends are already hitting it hard.\"",
+      "You point down the hall. \"In the kitchen. Tommy's friends are already hitting it hard.\"",
       "\"Yeah, we need to get it before it's gone,\" Tom says. Everyone but Joel goes through the hall and into the kitchen.",
       "\"Hey,\" Joel says. \"Congrats.\"",
       "\"Yeah, you too!\" you say back. You two hug. \"Thank god it's over, right?\"",
@@ -352,12 +592,11 @@ const passages = {
       "\"Yeah, yeah,\" Joel interrupts you. \"Let's not get mushy. It's a party.\"",
       "\"Haha, yeah,\" you say. \"Let's get in the kitchen.\"",
       "You follow Joel into the other room. You start to feel the alcohol's effects. Your body becomes a little warmer and slightly heavier—looser. You don't really like the feeling.",
-      "You walk into the kitchen and stand next to Tommy and Jimmy who are next to the fridge. Everyone is now stuffed into the kitchen, most huddled around the far side where the keg is. You introduce all your friends to Tommy's. Zach and Will know you, Joel, and Tom, but besides that, everyone is new to everyone else. When you finish saying everyone's names, Jimmy looks to you and asks,",
-      "\"Yo, those girls single?\"",
+      "You walk into the kitchen and stand next to Tommy and Jimmy who are next to the fridge. Everyone is now stuffed into the kitchen, most huddled around the far side where the keg is. You introduce all your friends to Tommy's.",
+      "When you finish saying everyone's names, Jimmy looks to you and asks, \"Yo, those girls single?\"",
       "\"Um,\" you start. \"Well Laura and Tom are kind of together. Becca and Kate are single, but I mean, they're seventeen.\"",
       "\"Yeah, man,\" Tommy says. \"Baaaad news.\"",
-      "\"Yeah, whatever man,\" Jimmy says.",
-      "Everyone rustles to get a beer from the keg that Will is still handling. Once everyone has one, Bob waves his hands around from on top of the wedge of the counter next to the sink.",
+      "Everyone rustles to get a beer from the keg. Once everyone has one, Bob waves his hands from the counter.",
       "\"Alright,\" he says. \"Now that the kids are here, we gonna play a game or something?\"",
       "\"Hey, screw you man,\" Tom says.",
       "\"What kind of game?\" you ask.",
@@ -365,17 +604,16 @@ const passages = {
       "You think about drinking more, but you're feeling a little uneasy just after that first one.",
       "\"I'm good, but everyone else should,\" you say.",
       "\"Yeah, I'm gonna sit this out, too,\" Tommy says. \"But anyone that wants to do something, just go in the dining room and use the table in there.\"",
-      "Everyone else in the room is excited to play. People take their drinks and start making their way into the dining room, huddling around the table. Will calls for Bob to come over and help him take a couple of beers that he is pouring into the dining room for extras with whatever game they're going to play. Not everyone can fit into the dining room, so some watch from the open doorway connecting the dining room to the fairly empty \"breakfast room\" that connects to it.",
+      "Everyone else in the room is excited to play. People take their drinks and start making their way into the dining room.",
       "<span class='divider'>* * *</span>",
-      "Everyone but you gets drunk fairly fast, and they all seem to be having a great time. Tommy, Will, Bob, Lewis, Kate, and Corin are playing some drinking game in the dining room. Tom and Laura are in your room. Joel's sitting with you at the kitchen table while Becca is talking to Jimmy and giggling as he hangs over her.",
+      "Everyone but you gets drunk fairly fast, and they all seem to be having a great time. Tom and Laura are in your room. Joel's sitting with you at the kitchen table while Becca is talking to Jimmy and giggling as he hangs over her.",
       "Becca and Jimmy start to walk out of the room; she stumbles a little.",
       "\"Hey, where are you two going?\" Joel asks.",
-      "\"Just outside for a minute,\" Becca says.",
-      "\"Yeah, we're cool, man,\" Jimmy says.",
-      "You don't want them to leave the house, but you don't think it'll be a big deal. You then tell them if they're going to go outside to do so through the basement. They then leave the kitchen.",
+      "\"Just outside for a minute,\" Becca says. \"Yeah, we're cool, man,\" Jimmy says.",
+      "You don't want them to leave the house, but you don't think it'll be a big deal. You tell them if they're going to go outside to do so through the basement. They leave the kitchen.",
       "\"Crazy…\" Joel says. \"That dude's like twenty-two.\"",
       "You nod. \"Oh well.\"",
-      "You continue talking to Joel for a while while everyone else is either in the kitchen or in the dining room. You then hear the front door burst open. You stand up, and Becca comes running into the kitchen.",
+      "You continue talking to Joel for a while. You then hear the front door burst open. You stand up, and Becca comes running into the kitchen.",
       "\"Cops are outside!\" she yells. \"Jimmy and I were hanging outside and one of the police officers parked on the street.\"",
       "You start to panic. \"What did they say to you?\" you ask.",
       "\"Nothing. I bolted when I saw them. Jimmy said he'd take care of it.\"",
@@ -386,26 +624,27 @@ const passages = {
     ],
     choices: [
       { text: "Leave the keg in the kitchen.", to: 5 },
-      { text: "Get Joel and Lewis to move the keg to the basement, and if the cops come in, sneak out and put it in Joel's van.", to: 6 }
+      { text: "Get Joel and Lewis to move the keg to the basement — if the cops come in, sneak out and put it in the van.", to: 6 }
     ]
   },
 
   5: {
+    scene: 'frontdoor',
     text: [
       "\"No, leave it,\" you say. \"Moving that thing now is going to make twice the noise. Everyone underage get downstairs—now!\"",
       "People scramble. Half the room is already in motion when you hear the front door swing open in the hall. You spin around. Jimmy is walking back in, and behind him in the threshold are two police officers, looking past him into the house.",
       "\"It's Sergeant Briggs and Officer Delaney,\" the older one says, stepping past Jimmy without waiting for an answer. \"Your friend here was kind enough to invite us in.\"",
       "His eyes find the keg before you can say anything else. The room goes quiet.",
-      "Briggs asks for everyone's IDs. You, Lewis, Corin, and Kate—whoever Briggs and Delaney can produce from the first floor—are charged with <strong>Underage Possession of Alcohol</strong>. The Sergeant asks who's in charge, and Tommy steps up to take the blame. He is charged with <strong>Contributing to the Delinquency of Minors</strong>—a Class 1 Misdemeanor with the potential for up to 12 months in jail and a $2,500 fine."
+      "Briggs asks for everyone's IDs. You, Lewis, Corin, and Kate are charged with <strong>Underage Possession of Alcohol</strong>. The Sergeant asks who's in charge, and Tommy steps up to take the blame. He is charged with <strong>Contributing to the Delinquency of Minors</strong>—a Class 1 Misdemeanor with the potential for up to 12 months in jail and a $2,500 fine."
     ],
-    end: true,
-    endType: 'bad'
+    end: true, endType: 'bad'
   },
 
   6: {
+    scene: 'frontdoor',
     text: [
       "\"All right,\" you say. \"Pick it up and wait to hear the police come in. If they do, put the keg in the van.\"",
-      "Tommy and Lewis then run to the keg and lift it up together. Everyone underage then rushes out of the kitchen down the hall and to the right down to the basement. Everyone else stays upstairs and tries to clean up all of the Solo cups lying around in the kitchen from the drinking game.",
+      "Tommy and Lewis then run to the keg and lift it up together. Everyone underage rushes out of the kitchen down the hall and to the basement. Everyone else stays upstairs and tries to clean up all of the Solo cups.",
       "You then walk to the front door. Before you can make it there, Jimmy walks in and two police officers are waiting at the threshold, peering inside. You pick up your pace to the door.",
       "\"May I help you, officers?\" you ask.",
       "\"It's Sergeant Briggs and Officer Delaney,\" Briggs says. \"And you don't need to help us. We saw your friend Jimmy outside with a cup of beer in his hand, drunk. We asked him if we could take a look around the house and he said yes, so that's what we're going to do.\""
@@ -417,6 +656,7 @@ const passages = {
   },
 
   7: {
+    scene: 'frontdoor',
     text: [
       "\"Officer,\" you say, \"Jimmy doesn't live here, and thus can't give consent for you to come into this house. You have to get consent from someone who resides here, and he isn't one of those people. But I am, and you cannot come in. Am I free to go?\"",
       "Briggs and the other officer look at each other.",
@@ -429,17 +669,18 @@ const passages = {
   },
 
   8: {
+    scene: 'frontdoor',
     text: [
       "You're about to break down. \"Okay,\" you tell them.",
       "Briggs and the other officer come in and find everyone in the kitchen. They then notice the keg and that a party is clearly going on. He asks for everyone's IDs. Everyone who is underage is given a breathalyzer test, and those who do not pass are charged with <strong>Underage Possession of Alcohol</strong>. Briggs then asks who's in charge, and Tommy steps up to take the blame. He is charged with <strong>Contributing to the Delinquency of Minors</strong>—a Class 1 Misdemeanor with the potential for up to 12 months in jail and a $2,500 fine."
     ],
-    end: true,
-    endType: 'bad'
+    end: true, endType: 'bad'
   },
 
   9: {
+    scene: 'kitchen',
     text: [
-      "Tommy laughs. \"Yeah, you're right. Cool. Well I'm going to go wait outside for Will so we can pick up the kegs.\" Tommy then comes to your side and pats you on the back, almost giving you a hug. \"I'll be back soon.\"",
+      "Tommy laughs. \"Yeah, you're right. Cool. Well I'm going to go wait outside for Will so we can pick up the kegs.\" Tommy then comes to your side and pats you on the back. \"I'll be back soon.\"",
       "You wrap your arm around him and pat his shoulder. \"Later. Good luck.\"",
       "\"Thanks,\" he says, and then walks out of the kitchen.",
       "Your cell phone starts to vibrate in your left pocket. You take it out and look at the face before you answer the call—it's Dave.",
@@ -453,12 +694,15 @@ const passages = {
   },
 
   10: {
+    scene: 'basement',
     text: [
       "You wait a second before answering. A couple more people aren't going to hurt.",
       "\"Yeah, it's cool,\" you tell Dave. \"Just don't invite the whole party here. We're trying to keep this thing low-key.\"",
-      "\"Oh yeah, no doubt. Alright cool. Well I'm out of here in a minute. I'll be over soon. Let me know if you need me to pick up anything or whatever.\"",
-      "\"Yeah, cool. Alright, I'll see you later.\" You hang up the phone and put it back in your left pocket. You look around the kitchen and size up what you have for the party: plenty of Solo cups on the counter and a bunch of soda with a couple bags of chips and pretzels. You then walk out of the kitchen and around the house, taking note of anything that is out and could easily be broken. It is probably best to check the house, considering a couple of people you don't know are going to be coming. You first check the living room: nothing worth putting away that hasn't been already. You think about what you can do with the big screen TV, but you really can't move it anywhere. You then go downstairs to the basement to see if there's anything of Tommy's that you should put away. You can tell that he's done a lot of cleaning and putting things away, but you notice his laptop on the coffee table in front of his couch. It's probably best that you put it in his closet and just tell him about it when he gets back, you think. You pick it up and when you open the door to his closet, below the hanging button-down shirts, you see a bong next to a large bag of marijuana.",
-      "\"Oh, man,\" you say out loud. When the hell did Tommy get this? How long has he had it? You think about the party, and how your mom said no drugs at the party. You don't want Tommy screwing up anything and breaking your mother's trust, but what can you do with the marijuana? You think about possibilities. It's in his closet, which is fine for now. But what if he brings it out at the party? You know Tommy and his friends smoke pot sometimes, but you don't want that to happen here: especially because your mom is being so cool about the party anyway. You think about places you can hide the drugs. Anywhere in the house may be found, because everyone is supposed to stay within the house for the party. You think about possible places to hide the marijuana. The shed! No one will know it's there, and if Tommy asks about it you'll just tell him that you thought it'd be good to not even have it as an option for the people at the party. But, you think about how angry Tommy will be when he finds out you were going through his things in his room. You don't want to piss off your brother."
+      "\"Oh yeah, no doubt. Alright cool. Well I'm out of here in a minute. I'll be over soon.\"",
+      "\"Yeah, cool. Alright, I'll see you later.\" You hang up the phone.",
+      "You look around the kitchen and size up what you have for the party: plenty of Solo cups on the counter and a bunch of soda with a couple bags of chips and pretzels. You then walk out of the kitchen and around the house, taking note of anything that is out and could easily be broken.",
+      "You check the living room — nothing worth putting away that hasn't been already. You then go downstairs to the basement to see if there's anything of Tommy's that you should put away. You can tell that he's done a lot of cleaning, but you notice his laptop on the coffee table in front of his couch. You pick it up and when you open the door to his closet, below the hanging button-down shirts, you see a bong next to a large bag of marijuana.",
+      "\"Oh, man,\" you say out loud. When the hell did Tommy get this? You think about the party, and how your mom said no drugs at the party. You don't want Tommy screwing up anything and breaking your mother's trust, but what can you do with the marijuana? The shed — no one will know it's there. But you think about how angry Tommy will be when he finds out you were going through his things in his room. You don't want to piss off your brother."
     ],
     choices: [
       { text: "Hide the marijuana and the bong in the shed.", to: 11 },
@@ -467,10 +711,11 @@ const passages = {
   },
 
   11: {
+    scene: 'backyard',
     text: [
-      "There's no harm in being too careful, you think to yourself. You'll just put it in the shed for the night and then put it back in Tommy's closet tomorrow. He won't even notice. And if he does notice, that means that he was going to smoke it tonight, which is something you both promised your mother wouldn't happen.",
-      "You put the laptop on the top shelf in the closet above the coat rack and then grab the marijuana and the bong. You shut the door to the closet with your body and make your way to the door. You then go next to the basement door and flick the lights off to the outside with the back of your hand holding the bong, making sure no one from the street or a neighbor can see you with the objects. You put the bag between your side and the other arm so that you can open the door, then shut it with your body, and you walk through the open, fenceless backyard and open the door to your shed. When in the shed, you hear a loud yell from the front of the driveway.",
-      "\"Ah, no!\" Tommy roars. You then hear something smack the ground, causing a \"ting\" to resonate down the driveway into your ears. You're startled and become a little nervous. You quickly put the bong and the bag of pot from your pocket on the shed's counter and run out of the shed, slamming its door behind you, and go out to the driveway to see what's going on. The light is off, but you can make out Tommy standing next to a keg of beer on its side, while Will is standing in the bed of his Ford F-150.",
+      "There's no harm in being too careful, you think to yourself. You'll just put it in the shed for the night and then put it back in Tommy's closet tomorrow. He won't even notice.",
+      "You put the laptop on the top shelf in the closet above the coat rack and then grab the marijuana and the bong. You shut the door with your body and make your way to the basement door. You flick the lights off and walk through the open, fenceless backyard and open the door to your shed. When in the shed, you hear a loud yell from the front of the driveway.",
+      "\"Ah, no!\" Tommy roars. You then hear something smack the ground, causing a \"ting\" to resonate down the driveway. You quickly put the bong and the bag of pot on the shed's counter and run out to the driveway to see what's going on. Tommy is standing next to a keg of beer on its side, while Will is standing in the bed of his Ford F-150.",
       "\"What the hell, man?\" Tommy asks Will, throwing his hands in the air.",
       "\"Sorry man,\" Will says, \"I lost balance. I told you we should have gone in and turned the lights on first.\"",
       "\"Who turned the lights off, anyway?\" Tommy asks.",
@@ -478,14 +723,15 @@ const passages = {
       "\"Oh, don't worry,\" Will says, jumping out of the back of his truck onto the ground. He then kicks the keg. \"You couldn't hurt this thing if you tried.\"",
       "You laugh. \"Yeah I bet. Wait, I thought there were two of them?\"",
       "\"Yeah, well,\" Tommy begins, \"we didn't get the deal we thought we were going to get so we could only get one. This thing was expensive enough. Cost $165.\"",
-      "\"Oh, damn,\" you say. You think for a second about offering Tommy money, but you really don't have much to give. \"That sucks.\""
+      "\"Oh, damn,\" you say. \"That sucks.\""
     ],
     auto: 12
   },
 
   12: {
+    scene: 'backyard',
     text: [
-      "\"Yeah,\" Tommy says. \"We were thinking about maybe charging for cups or something so we can make back a little. Also in case we need more alcohol later in the night, because this might not last.\" Tommy then lightly kicks the keg with the inside of his foot, causing another, softer \"ting\" sound.",
+      "\"Yeah,\" Tommy says. \"We were thinking about maybe charging for cups or something so we can make back a little.\"",
       "\"Yeah, I doubt anyone would care to pitch in money for the beer,\" Will says to you.",
       "\"Yeah, well Dave called me,\" you say, \"and told me that he's bringing someone to the party.\"",
       "\"Oh,\" Tommy says. \"Well now we're definitely charging. Maybe when those dudes get here we'll make them pay double.\"",
@@ -493,43 +739,40 @@ const passages = {
       "\"Yeah, maybe,\" you say. \"But, really, what were you thinking?\"",
       "\"I don't know, like five?\" Tommy says. \"What do you think, Will?\"",
       "\"Yeah, five's cool,\" Will says. \"I mean, there's gonna be a bunch of high school kids here. They'd probably pay like twenty to get beer.\"",
-      "\"Yeah, we're all suckers,\" you say to him, slightly annoyed. \"But yeah, I think it's fine to charge.\"",
-      "\"Alright, cool,\" Tommy says as he bends down to get the keg upright. \"Let's get this beast up and where it needs to be.\"",
-      "Will bends down and the two guys push the keg so that it's sitting normally. Will then walks to the other side of Tommy and grips the handle.",
-      "\"Where are we putting this thing, anyway?\"",
-      "Tommy takes a step back from the keg and looks at it with his hand over his mouth. He thinks for a moment, then says, \"Yeah, I'm not sure. I guess I was just thinking the kitchen.\"",
+      "\"Yeah, we're all suckers,\" you say to him. \"But yeah, I think it's fine to charge.\"",
+      "\"Alright, cool,\" Tommy says as he bends down to get the keg upright.",
       "Will groans. \"Dude, this is gonna be a pain getting up the steps to the kitchen. Why don't we just leave it outside or something, like in your back yard? It's nice enough tonight.\"",
-      "\"Yeah, maybe. I don't know. Our mom doesn't want us to be outside. But you're right, this thing is ridiculously heavy. It also might be a lot easier to clean up, because this thing is going to be messy in the house. Plus Mom is going to be pissed when she sees her kitchen messed up over some beer. We shouldn't risk it.\"",
-      "You think Tommy makes a good point. The keg may be a problem in the kitchen, you think to yourself. It's going to get really messy, and it'll stink up the kitchen with a sour, metal smell. The backyard won't be so bad. We can keep the party inside; just make everyone get the beer from outside.",
+      "\"Yeah, maybe. I don't know. Our mom doesn't want us to be outside. But you're right, this thing is ridiculously heavy. It also might be a lot easier to clean up, because this thing is going to be messy in the house. Plus Mom is going to be pissed when she sees her kitchen messed up over some beer.\"",
+      "You think Tommy makes a good point.",
       "\"Let's keep it outside,\" you tell them. \"It'll be easier to deal with. We just need to make sure no one stays outside and is too loud.\"",
       "\"Yeah, that won't be a problem,\" Tommy says. \"Plus, we're kind of secluded in the back, with the woods on one side and the Kennedys' huge hedge fence blocking us from them.\" Tommy looks to Will: \"Okay man, let's do this.\"",
-      "They both clasp the handles of the keg and then hobble over into the backyard."
+      "They both clasp the handles of the keg and hobble over into the backyard."
     ],
     auto: 13
   },
 
   13: {
+    scene: 'backyard',
     text: [
       "You look to the back yard and notice lights are shining on it. You look back to the driveway and two cars are pulling up. Your brother's friend Zach gets out of the car with his other friend Heather. Two guys you've never met get out of the other car. They all walk your way.",
       "\"Hey, high school grad!\" Zach says.",
-      "\"Hey Zach,\" you say. \"Hey Heather.\"",
-      "\"Hey, congrats!\" Heather says.",
+      "\"Hey Zach,\" you say. \"Hey Heather.\" \"Hey, congrats!\" Heather says.",
       "The other two guys come and introduce themselves to you—Bob and Jimmy. Everyone stands in the driveway for a moment while you and Zach talk, then Tommy and Will come and greet them.",
       "\"Hey guys,\" Tommy says. \"Bad news—everyone's gotta throw in five for the beer.\"",
-      "\"What?\" they all say, almost in unison.",
-      "\"Yeah, we got screwed with the cost. We're just gonna keep a jar or something next to the keg, you can throw the money in there in a minute.\"",
+      "\"What?\" they all say, almost in unison. \"Yeah, we got screwed with the cost. We're just gonna keep a jar or something next to the keg, you can throw the money in there in a minute.\"",
       "\"Or now!\" Bob exclaims. \"It's getting late, we need to start drinking.\" Everyone laughs.",
-      "Tommy runs inside from the basement entrance, grabs the bag of cups and a jar from the kitchen, and then comes back downstairs. Everyone then goes into the back yard and Tommy puts the bag and the jar down next to the keg. Everyone, including you, put in five dollars and take a cup. Will then taps the keg and starts pouring everyone beer. Before you get your beer, you notice more lights shining. You then go to the driveway to meet whoever pulled up. It's Joel and Corin. You all greet one another and you tell them about the money situation. You all then go back to the yard and get beers.",
-      "Soon after, all of your friends but Dave show up, everyone is introduced to one another, and everyone is drinking. Though you want to keep the party inside, you all stay outside. You don't think things are out of hand; no one is acting too drunk and no one is being too noisy. Things are going well, and you're having a great time. You don't like the beer, though, and you're having a hard time getting it down. But, it's a party.",
+      "Tommy runs inside from the basement entrance, grabs the bag of cups and a jar from the kitchen, and then comes back. Everyone then goes into the back yard and Tommy puts the bag and the jar down next to the keg. Everyone, including you, put in five dollars and take a cup. Will then taps the keg and starts pouring everyone beer.",
+      "Before you get your beer, you notice more lights shining. You then go to the driveway to meet whoever pulled up. It's Joel and Corin. You all greet one another and you tell them about the money situation. You all then go back to the yard and get beers.",
+      "Soon after, all of your friends but Dave show up, everyone is introduced to one another, and everyone is drinking. Though you want to keep the party inside, you all stay outside. You don't think things are out of hand; no one is acting too drunk and no one is being too noisy. You don't like the beer, though, and you're having a hard time getting it down. But, it's a party.",
       "<span class='divider'>* * *</span>",
-      "Time passes and people are acting a little drunker and being louder. Everyone is watching Will and Bob wrestle in the yard, yelling at one of them to make the other submit. Most people at the party have had at least four beers at this point, though you've only had two. You really can't get past the taste and don't really want to drink anymore. Though the alcohol is still hitting you. Your body is a little heavier and you're a little relaxed. You exhale, and you can feel the bitterness from the beer on your breath. You notice that lights are coming from the driveway. Probably Dave. You then look to Joel to the left of you.",
+      "Time passes and people are acting a little drunker and being louder. Everyone is watching Will and Bob wrestle in the yard. Most people at the party have had at least four beers at this point, though you've only had two. Your body is a little heavier and you're a little relaxed. You exhale, and you can feel the bitterness from the beer on your breath. You notice that lights are coming from the driveway. Probably Dave. You then look to Joel to the left of you.",
       "\"Hey, I think Dave just pulled up,\" you say. \"I'm going to go let him know we're in the back.\" You hand Joel your cup to hold then walk up the driveway. You then notice that it isn't Dave, but a police car that has pulled up with its roof lights off. Two police officers get out of the car with flashlights shining. You freeze. Why are they here? Did the neighbors call on you? The problems run through your head: half the people here are underage, everyone is outside drinking. You start panicking.",
       "\"Hey,\" one of the cops says. \"Are you a resident here?\"",
       "\"Yes, officer,\" you respond. \"What is the problem?\"",
       "\"It's Sergeant. Sergeant Briggs. We got a call from your neighbor saying there was a lot of ruckus outside this house. You guys having a party?\"",
-      "You pause. \"Just some people over, officer,\" you say. \"We're just hanging outside. We'll try and keep it down.\"",
+      "You pause. \"Just some people over, officer. We're just hanging outside. We'll try and keep it down.\"",
       "\"Yeah,\" says the second police officer. \"Sounds like someone's dying back there.\" He then looks to Briggs. \"Maybe we should check it out.\"",
-      "Your heart starts pounding uncontrollably. You think to yourself, if they go back there, people are going to get arrested. You can't let them go back there. You quickly think about what you should say to them."
+      "Your heart starts pounding uncontrollably. You think to yourself, if they go back there, people are going to get arrested. You can't let them go back there."
     ],
     choices: [
       { text: "Tell the police officer you don't give him permission to enter your backyard.", to: 14 },
@@ -538,14 +781,14 @@ const passages = {
   },
 
   14: {
+    scene: 'backyard',
     text: [
       "\"Officers,\" you begin, \"I'm not giving you permission to search the backyard. I know you don't have a warrant to search the place, you don't have probable cause, and the noise is no reason to be suspicious of any illegal activity.\"",
       "The police officers then look at one another and laugh. \"You hear this guy, Delaney?\" the officer to the right of you says. \"Kid, we don't need a warrant to look in your backyard. There's no fence, and there aren't cars blocking our view. If you have anything in plain view it's not a real 'search.'\"",
       "\"The fence isn't the test,\" you say. \"The backyard is still part of our home—proximity, use, the steps we take to keep it private. Not just whether it's enclosed. You can't walk into it on no fence alone.\"",
       "Briggs nods slowly. \"Fair point. But we can stand on your driveway, which you opened to us by being out here, and what we can see from there is plain view. And what we're about to see is going to give us probable cause to engage in a search of the premises. So step aside.\"<span class='note-ref'>2</span>",
       "The police officers walk past you and peer past the corner of the house so that they can see the entire back yard with everyone present. They can make out everyone with Solo cups around Will and Tommy. They quickly notice the keg next to the shed. They see Becca and Kate and understand that they are clearly not of legal drinking age.",
-      "\"Alright, everyone produce IDs,\" Sergeant Briggs exclaims. Everyone immediately stops doing everything. They are statues.",
-      "\"Now!\" Sergeant Briggs yells. Everyone then grabs their IDs. Briggs and Delaney then go around and check everyone's identification, noting who is not of legal drinking age. Delaney then notices the jar of money next to the keg.",
+      "\"Alright, everyone produce IDs,\" Sergeant Briggs exclaims. Everyone immediately stops doing everything. They are statues. \"Now!\" he yells. Everyone then grabs their IDs. Briggs and Delaney check everyone's identification, noting who is not of legal drinking age. Delaney then notices the jar of money next to the keg.",
       "\"You guys trying to make some money off this beer?\" Delaney asks the crowd.",
       "\"No,\" Tommy says, afraid. \"Everyone just gave five dollars if they wanted a cup. We weren't selling the beer.\"",
       "\"Uh-huh,\" Delaney says. \"Well it sounds like you were selling it to me. That 'selling the cup, not the beer' trick won't hold up in any court. Who the hell is in charge here?\"",
@@ -561,26 +804,27 @@ const passages = {
   },
 
   15: {
+    scene: 'backyard',
     text: [
       "\"Okay, officer,\" you say.",
       "Delaney then walks in to find the marijuana and the bong.",
       "\"Well, you were hiding something!\" Delaney says. The police then put Tommy under arrest for violating the following Virginia Codes: <strong>Contributing to the Delinquency of Minors</strong>, <strong>Possession of Marijuana</strong> (Va. Code § 18.2-250.1), <strong>Persons to Whom Alcoholic Beverages May Not Be Sold</strong>, and <strong>Maintaining a Common Nuisance</strong>. Everyone drinking at the party is charged with <strong>Purchase of Alcohol Beverages from a Person Not Authorized to Sell</strong>, and you and everyone else underage is charged with <strong>Underage Possession of Alcohol</strong>."
     ],
-    end: true,
-    endType: 'bad'
+    end: true, endType: 'bad'
   },
 
   16: {
+    scene: 'backyard',
     text: [
       "\"The shed is considered an extension of our home, and you don't have probable cause to enter it,\" you say.",
       "Delaney laughs. \"Listen to the Law & Order kid over here, Searge. Okay, you got me. But we've still got a lot on all of you.\"",
       "The police then put Tommy under arrest for violating the following Virginia Codes: <strong>Contributing to the Delinquency of Minors</strong>, <strong>Persons to Whom Alcoholic Beverages May Not Be Sold</strong>, and <strong>Maintaining a Common Nuisance</strong>. Everyone drinking at the party is charged with <strong>Purchase of Alcohol Beverages from a Person Not Authorized to Sell</strong>, and you and everyone else underage is charged with <strong>Underage Possession of Alcohol</strong>."
     ],
-    end: true,
-    endType: 'bad'
+    end: true, endType: 'bad'
   },
 
   17: {
+    scene: 'backyard',
     text: [
       "\"S-sorry, officers,\" you say. \"It's just a couple of guys wrestling around. We'll keep it down. I promise.\"",
       "Briggs eyes you up and down, then looks to the other officer. \"Yeah, it's okay Delaney. Just keep it down, son, okay? I don't want to have to come back here tonight.\"",
@@ -591,11 +835,11 @@ const passages = {
       "\"Sheer luck,\" you say. \"But that would have been it for all of us. So we need to get inside.\"",
       "\"Wow,\" Joel says to you. \"Way to play it cool.\" He then comes up to you and gives you a high five. Your heart is still beating so fast.",
       "\"Alright, everyone get in the house,\" Tommy says. \"Will, help me get the keg.\"",
-      "Everyone starts walking inside the house from the basement entrance while Tommy and Will grab the keg and you grab the jar of money. You follow behind Will and Tommy. Despite that they're a little drunk, the keg is a lot easier to move because it has been drained significantly. They take it up to the kitchen, where everyone reconvenes.",
+      "Everyone starts walking inside the house from the basement entrance while Tommy and Will grab the keg and you grab the jar of money. Despite that they're a little drunk, the keg is a lot easier to move because it has been drained significantly. They take it up to the kitchen, where everyone reconvenes.",
       "\"Okay, ground rules,\" Tommy says. \"Everyone now stay in the house. No one leave at all.\"",
-      "Everyone in the room either nods or says something in confirmation to the request. The party still continues, and everyone shakes off the anxiety quickly. You, however, are too nervous now to drink anymore. You don't even like the beer anyway.",
+      "Everyone in the room either nods or says something in confirmation to the request. The party still continues, and everyone shakes off the anxiety quickly. You, however, are too nervous now to drink anymore.",
       "<span class='divider'>* * *</span>",
-      "The night progresses and everyone but you drinks a lot more. Even though it's technically your party, you're acting as crowd control because of your encounter with the cops—just to make sure nothing gets out of hand. Everything is going fine, and it doesn't seem too loud. All of your friends seem to be having a good time. Most people are in the kitchen. Bob and Will are arguing over whether the Terminator would beat Rambo in a fight; Lewis, Corin, Tommy, and Heather are playing some card drinking game at the table; and Joel is talking to you next to the sink. Tom and Laura are in your room, and you don't know where Becca and Jimmy are.",
+      "The night progresses and everyone but you drinks a lot more. You're acting as crowd control because of your encounter with the cops. Everything is going fine. Bob and Will are arguing over whether the Terminator would beat Rambo in a fight; Lewis, Corin, Tommy, and Heather are playing some card drinking game at the table; and Joel is talking to you next to the sink. Tom and Laura are in your room, and you don't know where Becca and Jimmy are.",
       "You hear a sudden burst from the front door. Everyone looks up from what they're doing, all afraid it may be the cops.",
       "\"I'll check it out,\" you say."
     ],
@@ -603,13 +847,14 @@ const passages = {
   },
 
   18: {
+    scene: 'hallway',
     text: [
       "You walk out into the hall and see that it is Dave walking in the house with another guy. He's two and a half hours late.",
       "\"Yooooooooo,\" Dave says. \"Whaaaat's uhhhp?\"",
       "You can smell the alcohol on both of them, even from down the hall. You walk up to Dave. \"Dave, are you drunk?\" you ask him. \"Did you drive everyone here?\"",
       "\"I'm cool, man,\" he says. \"I stopped drinking awhile ago.\"",
       "\"Nice place,\" the guy behind Dave says, sarcastically.",
-      "\"Hey, this is Scott,\" he tells you. They both nod. Scott looks haggard and drunk.",
+      "\"Hey, this is Scott,\" Dave tells you. They both nod. Scott looks haggard and drunk.",
       "\"Hey,\" you say to Scott. \"All right, well, beer and stuff in the kitchen if you guys want any.\"",
       "\"Nah man, I'm good,\" Scott says sarcastically. He then walks unsteadily into the kitchen. You pat Dave on the back and walk next to him in the kitchen. You introduce Scott and Dave to the crowd, though some know Dave. They go straight for the beer.",
       "\"Hey, we've been making people pitch in five for the beer,\" Tommy says to them.",
@@ -627,6 +872,7 @@ const passages = {
   },
 
   19: {
+    scene: 'street',
     text: [
       "\"Dave, let me drive you guys home,\" you tell him. \"You're not sober enough to drive home right now. Give me your keys; I'll take your car. You can pick it up tomorrow.\"",
       "\"…Ok,\" Dave says. He then fidgets in his pocket and pulls them out, but a pill bottle filled with many pills comes with it and falls to the ground.",
@@ -642,6 +888,7 @@ const passages = {
   },
 
   20: {
+    scene: 'street',
     text: [
       "You quickly run over to the trash can, open the lid, toss the container, and close the can. The police car then makes its way to where you stand and parks behind Dave's car. Briggs and Delaney get out of the vehicle.",
       "\"Hey, guys,\" Briggs says. \"You know, we just keep getting calls about this place. Someone might have to put a muzzle on the house or something, you know? But it looks like you guys are heading somewhere now—that right?\"",
@@ -649,16 +896,16 @@ const passages = {
       "\"Oh yeah?\" Delaney says. \"Did you have to throw away the stash first? I saw you toss something when we were driving up. Wanna tell me what it was?\"",
       "You hesitate for a moment. \"It was just a soda, officer.\"",
       "\"I bet,\" Delaney says. \"Let's take a look.\"",
-      "You stop him. \"No officer!\" you say. \"I don't give you permission to search my garbage!\"",
+      "You stop him. \"No officer! I don't give you permission to search my garbage!\"",
       "Delaney looks at you and says, \"Kid, this garbage can belongs to the city, and is on a public street. I don't need your permission to look into it.\"<span class='note-ref'>3</span> He then opens the lid, noticing that the only thing loose above the bags of trash is a Band-Aid container. He then picks it up and notices that it is rattling. He opens it up and sees the Hydrocodone.",
       "\"Well, I didn't find your soda bottle,\" Delaney says, \"but I did find another container.\"",
       "You're now charged with <strong>Possession of Controlled Substances Unlawful</strong>. Hydrocodone is a Schedule II Drug (§ 54.1-3448), and possession is a <strong>Class 5 felony</strong>. The penalty is one to ten years in prison and fines of up to $2,500."
     ],
-    end: true,
-    endType: 'bad'
+    end: true, endType: 'bad'
   },
 
   21: {
+    scene: 'street',
     text: [
       "You leave the pills in your pocket and keep walking to the driver's side. The police car then makes its way to where you stand and parks behind Dave's car. Briggs and Delaney get out of the vehicle.",
       "\"Hey, guys,\" Briggs says. \"You know, we just keep getting calls about this place. Someone might have to put a muzzle on the house or something, you know? But it looks like you guys are heading somewhere now—that right?\"",
@@ -668,10 +915,7 @@ const passages = {
       "\"Yeah well I'm their D.D.,\" you quickly spout.",
       "\"Is that right?\" Delaney says as he now shines the light in your face. \"Have you been drinking as well?\"",
       "You hesitate for a second. \"No, sir.\"",
-      "He then walks up to you and gets in your face.",
-      "\"What's that?\" Delaney says.",
-      "\"I haven't had anything to drink,\" you respond.",
-      "\"Hmm...,\" Delaney says. \"Then I can smell beer on your breath? I'm going to give you a breathalyzer before you take these boys home.\""
+      "He then walks up to you and gets in your face. \"Hmm...,\" Delaney says. \"Then I can smell beer on your breath? I'm going to give you a breathalyzer before you take these boys home.\""
     ],
     choices: [
       { text: "Refuse the breathalyzer.", to: 22 },
@@ -680,6 +924,7 @@ const passages = {
   },
 
   22: {
+    scene: 'street',
     text: [
       "\"Officer, I haven't been drinking,\" you tell Delaney. \"But I refuse to let you give me the test. I have done nothing wrong.\"",
       "Delaney looks back to Briggs. \"You hear that?\" he asks. \"The kid refused the breathalyzer test.\"",
@@ -692,26 +937,27 @@ const passages = {
   },
 
   23: {
+    scene: 'street',
     text: [
       "You consent. Briggs places his hands on your sides and then proceeds to pat your body, starting from your rib cage and going down to your pocket. When he gets to your pockets, he reaches in and pulls out the Band-Aid container, hearing it rattle as he lifts it out.",
       "\"You hiding candy in here?\" Briggs asks. He then opens the container up to find the Hydrocodone.",
       "In addition to your earlier charges, you're in violation of Virginia Code § 18.2-250—<strong>Possession of Controlled Substances Unlawful</strong>. Hydrocodone is a Schedule II Drug (§ 54.1-3448), and possession is a <strong>Class 5 felony</strong>. The penalty is one to ten years in prison and fines of up to $2,500."
     ],
-    end: true,
-    endType: 'bad'
+    end: true, endType: 'bad'
   },
 
   24: {
+    scene: 'street',
     text: [
       "\"Sergeant,\" you say to Briggs. \"Just because I am being detained does not give you permission to search me. You can only do so if you feel you're in danger and that I can access a weapon. I have given you no suspicion to believe that I have a weapon. Also, since you do not see anything on me in plain view that looks like contraband, you have no reason to suspect I am holding anything. You're limited to a pat-down.\"<span class='note-ref'>4</span>",
       "\"Looks like someone's done their homework,\" Briggs says. \"You win that one, kid. But we've still got you on the alcohol charge.\"",
       "The cops put Dave and Scott in the back of the cruiser to be processed. Your license is revoked, but the pills in your pocket stay with you. You walk back up to the house."
     ],
-    end: true,
-    endType: 'neutral'
+    end: true, endType: 'neutral'
   },
 
   25: {
+    scene: 'street',
     text: [
       "\"Okay, officer,\" you say. You submit to the test. Delaney holds the hand breathalyzer device up to your mouth and tells you to blow. It beeps three times. You only had less than two beers, but you think it hasn't been enough time to get it out of your system.",
       "\"What's it read, Delaney?\" Briggs asks.",
@@ -726,6 +972,7 @@ const passages = {
   },
 
   26: {
+    scene: 'frontdoor',
     text: [
       "You let Dave and Scott go. He said he was sober. You follow them out, watch them get in the car, and then you walk back into the kitchen. Everyone is in uproar about what just happened. Will is now sitting down at the table, but he seems to be okay.",
       "A little time goes by and there is a knock at the door. You go back to answer it and right before you open it you hear, \"Police!\" You pause, and then run back to the kitchen to tell everyone the cops are here. You run and open the door to see Sergeant Briggs standing there. You freeze up.",
@@ -740,15 +987,16 @@ const passages = {
   },
 
   27: {
+    scene: 'frontdoor',
     text: [
       "\"Ok, officer,\" you say.",
       "He then steps in the house and makes his way into the kitchen as you follow him. He sees the keg and notices that many people in the room look underage. He asks for everyone's IDs, and you, Lewis, Corin, and Kate are charged with <strong>Underage Possession of Alcohol</strong>. Laura, Tom, and Becca are not charged because they are not sought out by Briggs in the house; he has no reason to search the house for other underage partiers and thus does not know they are there. He asks who's in charge and Tommy says that he is, and that your mother is away. Tommy is charged with <strong>Contributing to the Delinquency of Minors</strong>—a Class 1 Misdemeanor with the potential for up to 12 months in jail and a $2,500 fine."
     ],
-    end: true,
-    endType: 'bad'
+    end: true, endType: 'bad'
   },
 
   28: {
+    scene: 'frontdoor',
     text: [
       "\"I'm sorry, Sergeant,\" you say. \"But I know you don't have a warrant to search our house. And I know that it isn't enough to search my house for anything because someone outside was arrested.\"",
       "The Sergeant laughs. \"Good call, little lawyer,\" he says. \"But your friend Dave came out of the house drunk and got in his car to drive away. Since you let him leave here so drunk to drive away, you're held liable for the potential danger he could have caused and his DUI. So we're going to have to look around.\"",
@@ -767,35 +1015,36 @@ const passages = {
   },
 
   29: {
+    scene: 'frontdoor',
     text: [
-      "You step aside. Briggs walks in and finds everyone in the kitchen. You follow him. He asks for everyone's IDs, and Lewis and Corin are charged with <strong>Underage Possession of Alcohol</strong>. Laura, Tom, and Becca are not charged because they are not sought out by Briggs in the house; he has no reason to search the house for other underage partiers and thus does not know they are there. Everyone who is underage is given a breathalyzer test, and those who do not pass are charged with Underage Possession of Alcohol. Briggs then asks who's in charge, and Tommy steps up to take the blame. He is charged with <strong>Contributing to the Delinquency of Minors</strong>—a Class 1 Misdemeanor with the potential for up to 12 months in jail and a $2,500 fine."
+      "You step aside. Briggs walks in and finds everyone in the kitchen. You follow him. He asks for everyone's IDs, and Lewis and Corin are charged with <strong>Underage Possession of Alcohol</strong>. Laura, Tom, and Becca are not charged because they are not sought out by Briggs in the house. Everyone who is underage is given a breathalyzer test, and those who do not pass are charged with Underage Possession of Alcohol. Briggs then asks who's in charge, and Tommy steps up to take the blame. He is charged with <strong>Contributing to the Delinquency of Minors</strong>—a Class 1 Misdemeanor with the potential for up to 12 months in jail and a $2,500 fine."
     ],
-    end: true,
-    endType: 'bad'
+    end: true, endType: 'bad'
   },
 
   30: {
+    scene: 'frontdoor',
     text: [
       "\"Sergeant,\" you begin, \"I know the exigency rule you're speaking of, and you need suspicion of immediate threat. Scott is fine, and you know that. And the TV being broken is my problem, not yours. You have no reason to believe anyone is currently in danger, and because of this, you cannot come in.\"",
       "\"Well,\" Briggs begins, \"you're just on top of it all, aren't you?\" He then looks back to Delaney holding Dave and Scott, then looks to you. \"We're going to take care of these guys and get them home. We're going to drive by here later. I don't want to have to have one of these encounters again, understand?\"",
       "\"Yes sir,\" you say. Briggs turns around and walks away. You then shut the door and tell everyone what has happened, and that no one is allowed to leave. Aside from Dave and his miscreant friend, you and your party make it through the night unscathed."
     ],
-    end: true,
-    endType: 'good'
+    end: true, endType: 'good'
   },
 
   31: {
+    scene: 'basement',
     text: [
       "You think about it for a second and then decide that it's not a good idea to move Tommy's things. It's not worth an argument, and you doubt that the marijuana will be a problem anyway. Tommy's not going to do anything to mess up the night. You put the laptop on the top shelf of his closet, close its door, and then make your way up the stairs of the basement.",
-      "You now walk upstairs from the first floor to the second where your bedroom, your mom's bedroom, and the guestroom are all located. You turn right to your bedroom and the guestroom. You first peer in the guestroom, quickly realizing that your mother has laid out several sleeping bags with accompanying pillows, next to the freshly made bed. You then make your way to your room, peering through the threshold to see everything clean and nothing valuable or meaningful to you out in the open. You shut the door to your room and make your way back downstairs.",
+      "You now walk upstairs from the first floor to the second where your bedroom, your mom's bedroom, and the guestroom are all located. You first peer in the guestroom, quickly realizing that your mother has laid out several sleeping bags with accompanying pillows, next to the freshly made bed. You then make your way to your room, peering through the threshold to see everything clean and nothing valuable out in the open. You shut the door to your room and make your way back downstairs.",
       "You go down back to the den and sit on the couch. Soon after, you hear the front door to the house down the hall slam open with your brother and Will walking in, struggling to hold a keg of beer while trying to get it in the house.",
-      "\"Damn, man!\" Tommy says as he moans over the weight of the keg. \"Okay, sit it down for a sec.\"",
-      "\"Alright,\" Will says, out of breath. His long hair matted to his forehead and his shirt noticeably damp. \"Man. This thing is a ton.\"",
+      "\"Damn, man!\" Tommy says. \"Okay, sit it down for a sec.\"",
+      "\"Alright,\" Will says, out of breath. \"Man. This thing is a ton.\"",
       "\"Yeah, no joke,\" Tommy says, slightly panting. \"At least we're not bringing in two.\"",
-      "You then approach them. \"I thought you guys were getting two kegs for tonight?\" you ask.",
+      "\"I thought you guys were getting two kegs for tonight?\" you ask.",
       "\"Yeah, well,\" Will begins, \"apparently the dude I know couldn't help us out as much as I thought, and they wanted a shitload more money than we have.\"",
       "\"Yeah, and this guy broke the bank on its own,\" Tommy says. \"It ended up being $165.\"",
-      "\"Sorry, guys,\" you say. \"I really don't have much to contribute.\"",
+      "\"Sorry, guys. I really don't have much to contribute.\"",
       "\"Oh no, it's okay,\" Tommy responds. \"It's not your problem tonight. But, I was thinking—this is the only alcohol we have right now, and I doubt many people are going to bring anything. Maybe we should charge for the beer?\"",
       "\"Oh no you're not!\" your mother says from the top of the hall. She then walks down the hall to the top of the stairs. \"No one is charging for alcohol. I'm already letting you both have a party. No one is making a profit.\"",
       "\"But Mo—,\" Tommy says.",
@@ -806,26 +1055,19 @@ const passages = {
   },
 
   32: {
+    scene: 'kitchen',
     text: [
       "You follow them into the kitchen and then hang there for a minute, helping them set up the keg. Shortly after, the front bell rings. You go answer the door: It's Tom and Laura.",
-      "\"Hey, what's going on guys?\" you ask.",
-      "\"Hey, nothing,\" Laura says. \"Congrats!\"",
+      "\"Hey, what's going on guys?\" you ask. \"Hey, nothing,\" Laura says. \"Congrats!\"",
       "\"You too!\" you say.",
       "\"Hey, we parked on the street on the left side of the driveway, just to be out of the way,\" Tom says.",
       "\"Yeah that's cool,\" you say. \"Come in. No one's here yet.\"",
-      "\"No,\" Laura says. \"Seems like a lot of people are here. Tommy's friends?\"",
-      "You look outside and see that the driveway is filled with cars. His friends are probably coming through the basement.",
-      "\"Yeah, probably. Anyway, we're just setting up the beer right now.\"",
-      "\"Cool,\" Tom says. They walk down the hall.",
       "You go to the door leading to the basement and open it and are greeted by Tommy's friends walking up. Zach is the first.",
       "\"Hey, high school grad!\" he says. \"Congrats!\" He then pulls you in tight and hugs you.",
-      "\"Hey, thanks,\" you say. You continue down the line saying \"hi\" to everyone—you know Heather, but you meet Bob and Jimmy for the first time. You start to follow everyone into the kitchen and the doorbell rings. You go back and answer it and Joel, Corin, and Lewis are standing in the door.",
-      "\"Hey guys, come on in,\" you say.",
-      "\"Yoooo,\" Lewis and Corin say together.",
-      "\"Hey hey,\" Joel says. \"Is there a party going on or something?\"",
-      "\"I think now it is,\" you say to him. \"Everyone here's in the kitchen.\"",
+      "\"Hey, thanks,\" you say. You continue down the line saying \"hi\" to everyone—you know Heather, but you meet Bob and Jimmy for the first time. You start to follow everyone into the kitchen and the doorbell rings again. Joel, Corin, and Lewis are standing in the door.",
+      "\"Hey guys, come on in.\" \"Yoooo,\" Lewis and Corin say together. \"Hey hey,\" Joel says. \"Is there a party going on or something?\" \"I think now it is,\" you say to him.",
       "<span class='divider'>* * *</span>",
-      "Kate, Corin, and Becca eventually make their way to the party. Dave is still missing in action. The party is well underway. You and everyone else are in the kitchen, everyone with a drink in their hand. Tommy and his friends have started playing several drinking games in the dining room and are noticeably drunk. Your friends are taking it slower, but are still intoxicated. Though it's your party, you haven't been drinking much because you can't handle the taste. You've had one and a half cups of beer, but you can't drink anymore.",
+      "Kate, Corin, and Becca eventually make their way to the party. Dave is still missing in action. The party is well underway. You and everyone else are in the kitchen, everyone with a drink in their hand. Tommy and his friends have started playing several drinking games in the dining room and are noticeably drunk. Your friends are taking it slower, but are still intoxicated. Though it's your party, you haven't been drinking much because you can't handle the taste.",
       "All of your friends are in the kitchen. You hear Tommy's friends leave the dining room and go to the basement. You're talking to Joel about next semester and how excited you both are for college. He's being really sentimental, which you chalk up to him being drunk. You then realize what Tommy and his friends are doing downstairs—they're smoking pot. You rush downstairs and see them all around the coffee table passing the bong. You tell them to quit, but then they all laugh and say that it's pretty much done anyway. You become annoyed and storm off and back upstairs.",
       "You walk out the front door to get some air, and you see two police officers getting out of their car parked on the street approaching the house.",
       "Fear quickly consumes you."
@@ -837,9 +1079,10 @@ const passages = {
   },
 
   33: {
+    scene: 'basement',
     text: [
       "You run back and slam the door, then run to the kitchen and inform all of your friends that cops are at the place. You tell everyone to go upstairs and hide. Everyone then rushes upstairs and as soon as they are all safe, you open the door. The police car is there, but the police are nowhere to be found. You then walk back in the house and hear a scramble downstairs.",
-      "\"Alright, everyone freeze!\" you hear someone yell. You run downstairs and get the story. They were responding to a noise complaint from a neighbor. You running back in the house made the police suspicious. Instead of knocking on the front door, they cased the outside down the driveway for another door. They noticed Tommy and his friends through the glass panel of the basement door passing a bong back and forth. They then had probable cause to enter the house because they saw the obvious illegal activity in plain view, since they were smoking marijuana. You are then questioned if you had smoked anything, and you deny that you have.",
+      "\"Alright, everyone freeze!\" you hear someone yell. You run downstairs and get the story. They were responding to a noise complaint from a neighbor. You running back in the house made the police suspicious. Instead of knocking on the front door, they cased the outside down the driveway for another door. They noticed Tommy and his friends through the glass panel of the basement door passing a bong back and forth. They then had probable cause to enter the house because they saw the obvious illegal activity in plain view. You are then questioned if you had smoked anything, and you deny that you have.",
       "\"We're going to take a look upstairs and make sure there isn't anything else going on, okay?\" one of the officers says to you."
     ],
     choices: [
@@ -849,23 +1092,24 @@ const passages = {
   },
 
   34: {
+    scene: 'basement',
     text: [
       "\"Sorry, officers,\" you say. \"But you have no reason to search the upstairs because of what you have found here in the basement. Finding something down here does not give you free rein over our house to search.\"",
       "The police concede with this statement and continue with what they have already found. Tommy and his friends are arrested for <strong>Possession of Marijuana</strong>. The rest of the place is not searched, because they have no reason to suspect anything is going on upstairs."
     ],
-    end: true,
-    endType: 'neutral'
+    end: true, endType: 'neutral'
   },
 
   35: {
+    scene: 'upstairs',
     text: [
       "You submit to the police officers' search upstairs. They walk up to the kitchen and find the keg. They then ask you for your ID and ask you to submit to a breathalyzer test. You comply and blow .08. You're charged with <strong>Underage Possession of Alcohol</strong>. They ask who the host is of the party, and you say that Tommy is your older brother and your mother is away. Tommy is then charged with <strong>Contributing to the Delinquency of Minors</strong>, in addition to the <strong>Possession of Marijuana</strong> charge that all of his friends are charged with."
     ],
-    end: true,
-    endType: 'bad'
+    end: true, endType: 'bad'
   },
 
   36: {
+    scene: 'frontdoor',
     text: [
       "You stay on the front porch as the police officers make their way to you. The officer to the left is slightly older than the other: both no older than forty-five. The older-looking officer is ahead of the other as they make their way up to the porch.",
       "\"Howdy,\" the older officer says.",
@@ -873,8 +1117,7 @@ const passages = {
       "\"It's Sergeant,\" the older one says. \"Sergeant Briggs. This is Officer Delaney.\"",
       "Delaney waves at you.",
       "\"We've had a call from one of your neighbors saying that there was a loud party going on. That right? You guys partying in there?\"",
-      "You're a little caught off-guard by the accusatory tone of the question.",
-      "\"Just some people are over, officer.\"",
+      "You're a little caught off-guard by the accusatory tone of the question. \"Just some people are over, officer.\"",
       "\"I see,\" Briggs says. He looks at you closely. \"Son, you been drinking tonight?\"",
       "You hesitate. The beer is on your breath; he's standing close enough to know.",
       "\"Okay, okay, I only had like two!\" you plead.",
@@ -888,26 +1131,27 @@ const passages = {
   },
 
   37: {
+    scene: 'kitchen',
     text: [
       "You step aside. Briggs and Delaney walk down the hall and into the kitchen, where they find everyone with a drink in their hand. The basement door is open, and as they pass it Delaney glances down the stairs, sees the bong on the coffee table, and walks the rest of the way down. Everyone else is brought into the kitchen.",
       "Tommy and his friends are charged with <strong>Possession of Marijuana</strong>. Everyone underage is given a breathalyzer test, and those who do not pass are charged with <strong>Underage Possession of Alcohol</strong>. Briggs asks who's in charge, and Tommy steps up. He is charged with <strong>Contributing to the Delinquency of Minors</strong>."
     ],
-    end: true,
-    endType: 'bad'
+    end: true, endType: 'bad'
   },
 
   38: {
+    scene: 'frontdoor',
     text: [
       "\"Officer, you don't have grounds to enter the house,\" you say. \"You have a noise complaint and what I just told you, and that's it. I haven't given you consent, you don't have a warrant, and the alcohol charge against me doesn't open the rest of the house to a search. Whatever's inside is private to the residents, and you'd need probable cause for the residence itself before you can come in.\"",
       "Briggs is quiet for a moment. He looks at Delaney, then back at you.",
       "\"You're pushing your luck, kid,\" Briggs says. \"But fine. We'll process you for the consumption charge out here. Don't think we won't be back.\"",
       "You're written up for <strong>Underage Consumption of Alcohol</strong>. The officers return to their car. The rest of the night, the party stays inside."
     ],
-    end: true,
-    endType: 'neutral'
+    end: true, endType: 'neutral'
   },
 
   39: {
+    scene: 'kitchen',
     text: [
       "\"Eh…\" you say. \"I don't know. We're not trying to make this a big thing.\"",
       "\"Yeah, I get that,\" Dave says. \"But I mean it's only going to be a couple of people.\"",
@@ -919,14 +1163,11 @@ const passages = {
       "You go in your room and watch TV for a minute, then you hear the door slam open downstairs. You turn off the TV then quickly make your way downstairs. You stop at the landing on the stairs to see Tommy and Will struggling to get a keg in the house.",
       "\"Damn, man!\" Tommy says. \"Okay, sit it down for a sec.\"",
       "\"Alright,\" Will says, out of breath. \"Man. This thing is a ton.\"",
-      "\"Yeah, no joke,\" Tommy says. \"At least we're not bringing in two.\"",
       "\"I thought you guys were getting two kegs for tonight?\" you ask.",
       "\"Yeah, well,\" Will begins, \"apparently the dude I know couldn't help us out as much as I thought, and they wanted a shitload more money than we have.\"",
-      "\"Yeah, and this guy broke the bank on its own,\" Tommy says. \"It ended up being $165.\"",
-      "\"Sorry, guys,\" you say. \"I really don't have much to contribute.\"",
+      "\"Sorry, guys. I really don't have much to contribute.\"",
       "\"Oh no, it's okay,\" Tommy responds. \"This is a lot of beer.\"",
       "\"You high school kids will probably be done after three, anyway,\" Will says.",
-      "\"Yeah, whatever,\" you say. \"Well everything seems to be fine, so I'm going to hang in my room until people get here. Let me know if you need anything.\"",
       "You start walking back up the stairs as they try to move the keg into the kitchen. Now you're just waiting for the party to begin.",
       "<span class='divider'>* * *</span>",
       "The front bell rings and you get up from your bed and rush downstairs to answer the door. It's Tom and Laura."
@@ -935,6 +1176,7 @@ const passages = {
   },
 
   40: {
+    scene: 'kitchen',
     text: [
       "\"Hey, what's going on guys?\" you ask.",
       "\"Hey, nothing,\" Laura says. \"Congrats!\"",
@@ -945,16 +1187,13 @@ const passages = {
       "You look outside and see that the driveway is filled with cars. Tommy and his friends are probably in the basement.",
       "\"Yeah, probably. Anyway, the beer is in the kitchen. I'll yell down and tell them to come up.\"",
       "\"Cool,\" Tom says. They walk down the hall.",
-      "You go to the door leading to the basement and open it, yelling to Tommy that your friends are starting to show up. They then yell back and everyone starts walking up the stairs as you hold the door open for them. Zach is the first up.",
+      "You go to the door leading to the basement and open it, yelling to Tommy that your friends are starting to show up. Everyone starts walking up the stairs. Zach is the first up.",
       "\"Hey, high school grad!\" he says. \"Congrats!\" He then pulls you in tight and hugs you.",
       "\"Hey, thanks,\" you say. You continue down the line saying \"hi\" to everyone—you know Heather, but you meet Bob and Jimmy for the first time. Will and then Tommy follow.",
       "You start to follow everyone into the kitchen and the doorbell rings. You go back and answer it and Joel and Lewis are standing in the door.",
-      "\"Hey guys, come on in,\" you say.",
-      "\"Yoooo,\" Lewis says.",
-      "\"Hey hey,\" Joel says. \"Is there a party going on or something?\"",
-      "\"I think now it is,\" you say. \"Everyone here's in the kitchen now.\"",
+      "\"Hey guys, come on in.\" \"Yoooo,\" Lewis says. \"Hey hey,\" Joel says. \"Is there a party going on or something?\" \"I think now it is,\" you say. \"Everyone here's in the kitchen now.\"",
       "<span class='divider'>* * *</span>",
-      "Soon after, Kate, Corin, and Becca make their way to the party. Dave is still missing in action. You and everyone else are in the kitchen, everyone with a drink in their hand. No one is noticeably drunk, but everyone has had one or two. You are still finishing your first drink, and have much to go. You don't really like beer, and it's hard for you to finish it.",
+      "Soon after, Kate, Corin, and Becca make their way to the party. Dave is still missing in action. You and everyone else are in the kitchen, everyone with a drink in their hand. No one is noticeably drunk, but everyone has had one or two. You are still finishing your first drink. You don't really like beer, and it's hard for you to finish it.",
       "\"Everybody!\" Tommy says. \"I want to make a toast for the graduates tonight.\" He then holds up his drink and everyone follows suit. \"To the graduates!\"",
       "Everyone cheers and finishes their drinks. It's difficult for you to finish all of the beer. You really don't like the metallic taste.",
       "\"Okay,\" Bob begins. \"Who wants to play Waterfall?\"",
@@ -968,6 +1207,7 @@ const passages = {
   },
 
   41: {
+    scene: 'kitchen',
     text: [
       "Everyone playing goes into the dining room with new drinks and sets them down on the table. Everyone forms a line, and one by one you chug your drinks until you finish the entire cup. It's hard for you to get down, but you manage to drink the entire thing. The game is over and everyone cheers to play again. After finishing the drink you feel a little sick. You also feel a little drunk. Your body is heavier and you feel a little dizzy, though you shake the feeling fast. You play again with everyone, feeling a little sicker when you finish, but again, you shake it off. More and more, you feel the alcohol. Soon after the game ends, you realize that you're fairly drunk.",
       "You drink more as the night progresses. You lose concept of how much you've had to drink and how long you have been drinking. Everyone at the party seems to be just as drunk. The majority of the people in the party are in the kitchen now. The number of people around you is making you nervous and claustrophobic. You start to get a little dizzy and become very warm.",
@@ -989,6 +1229,7 @@ const passages = {
   },
 
   42: {
+    scene: 'upstairs',
     text: [
       "\"Sergeant,\" you say, \"Tommy gave you permission to walk through the kitchen, not the whole house. The rest of us live here too, and we don't consent to a search of the upstairs.\"",
       "Briggs pauses. He looks at you, then at Tommy, then back at you.",
@@ -999,11 +1240,11 @@ const passages = {
       "\"All right,\" the Sergeant says. He then looks at Tom. \"Tom, you're an adult and Laura is a minor. You're going to be charged with <strong>Contributing to the Delinquency of a Minor</strong> under Va. Code § 18.2-371. It's a Class 1 Misdemeanor.\"<span class='note-ref'>8</span>",
       "He then waits for them to get fully composed and then realizes that they are also intoxicated. They are both charged with <strong>Underage Possession of Alcohol</strong>, and Tom is charged additionally with <strong>Contributing to the Delinquency of a Minor</strong>."
     ],
-    end: true,
-    endType: 'bad'
+    end: true, endType: 'bad'
   },
 
   43: {
+    scene: 'upstairs',
     text: [
       "Tommy complies with the officer's search upstairs. Delaney stays in the kitchen with everyone else, and you walk up the steps to the second floor with the Sergeant as he inspects the upstairs rooms. He first looks in the guest room and just finds sleeping bags. Then he hears noises coming from your room. He goes to the door and opens it to find Tom and Laura having sex. They're beyond startled, and quickly start to freak out.",
       "\"All right, you two put your clothes on and produce IDs!\" the Sergeant demands from the threshold of your room.",
@@ -1011,11 +1252,11 @@ const passages = {
       "\"All right,\" the Sergeant says. He then looks at Tom. \"Tom, you're an adult and Laura is a minor. You're going to be charged with <strong>Contributing to the Delinquency of a Minor</strong> under Va. Code § 18.2-371. It's a Class 1 Misdemeanor.\"<span class='note-ref'>8</span>",
       "He then waits for them to get fully composed and then realizes that they are also intoxicated. They are both charged with <strong>Underage Possession of Alcohol</strong>, and Tom is charged additionally with <strong>Contributing to the Delinquency of a Minor</strong>."
     ],
-    end: true,
-    endType: 'bad'
+    end: true, endType: 'bad'
   },
 
   44: {
+    scene: 'street',
     text: [
       "You hesitate for a second, but then say, \"Officer…Sergeant…I swear I haven't had anything to drink tonight.\"",
       "\"Oh, you swear?\" Delaney says sarcastically.",
@@ -1028,11 +1269,11 @@ const passages = {
       "\"Yes sir,\" you say.",
       "The police then get in their vehicles and leave. You wait until they are out of sight, then run back into the house telling everyone what just happened, to stay in the house, and to keep all of the noise down. You then come out and take Dave and Scott home. You have saved the party without any trouble from the police. Victory is yours."
     ],
-    end: true,
-    endType: 'good'
+    end: true, endType: 'good'
   },
 
   45: {
+    scene: 'street',
     text: [
       "There's no version of this where you talk your way out of the number on the device.",
       "\"Okay, okay—I had two beers,\" you say.",
@@ -1046,6 +1287,7 @@ const passages = {
   },
 
   46: {
+    scene: 'frontdoor',
     text: [
       "\"He came outside with a cup before you got here. He's a guest. He told you that himself.\"<span class='note-ref'>1</span>",
       "Briggs nods, slowly. He looks like he's about to say something else, decides not to.",
@@ -1053,8 +1295,7 @@ const passages = {
       "\"Thank you, officer,\" you say. You then close the door.",
       "You go back into the kitchen and explain what happened, then you go to the first-floor entrance to the basement and tell everyone that the police are gone. You then tell everyone to stay in the house and to keep it down. The rest of the night is police-free."
     ],
-    end: true,
-    endType: 'good'
+    end: true, endType: 'good'
   }
 };
 
@@ -1069,93 +1310,135 @@ const notes = [
   { num: 8, text: "Va. Code § 18.2-371 (Causing or Encouraging Acts Rendering Children Delinquent, Abused, Etc.). The statute reaches any person eighteen years of age or older who engages in consensual sexual intercourse with a child fifteen or older who is not their spouse." }
 ];
 
-// State
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let current = 'intro';
 let history = [];
-let currentPassage = 'intro';
+const TOTAL = 46;
+
+// ── SCENE MANAGEMENT ─────────────────────────────────────────────────────────
+let currentSceneCls = '';
+
+function setScene(sceneKey) {
+  const cfg = scenes[sceneKey] || scenes.intro;
+  const bg = document.getElementById('scene-bg');
+  const icon = document.getElementById('scene-icon');
+  const label = document.getElementById('scene-label');
+
+  if (cfg.cls !== currentSceneCls) {
+    bg.className = 'scene-bg ' + cfg.cls;
+    currentSceneCls = cfg.cls;
+  }
+
+  icon.textContent = cfg.icon;
+  label.textContent = cfg.label;
+}
+
+// ── PROGRESS ─────────────────────────────────────────────────────────────────
+function updateProgress() {
+  const pct = current === 'intro' ? 0 : Math.min(100, (history.length / (TOTAL * 0.6)) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function transition(fn) {
+  const game = document.getElementById('game');
+  game.classList.add('fading');
+  setTimeout(() => {
+    fn();
+    game.classList.remove('fading');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, 250);
+}
 
 function render() {
-  const game = document.getElementById('game');
-  game.innerHTML = '';
+  transition(() => {
+    const game = document.getElementById('game');
+    game.innerHTML = '';
 
-  if (currentPassage === 'intro') {
-    renderIntro(game);
-  } else {
-    renderPassage(game, currentPassage);
-  }
+    if (current === 'intro') {
+      setScene('intro');
+      renderIntro(game);
+    } else {
+      const p = passages[current];
+      setScene(p.scene || 'kitchen');
+      renderPassage(game, current);
+    }
+
+    updateProgress();
+  });
 }
 
 function renderIntro(container) {
-  const p = passages.intro;
-  const div = document.createElement('div');
-  div.id = 'intro-card';
-  div.innerHTML = p.text.map(t => `<p>${t}</p>`).join('');
+  // Title bar
+  const titleBar = document.createElement('div');
+  titleBar.id = 'title-bar';
+  titleBar.innerHTML = '<h1>The Party Situation</h1><div class="byline">Ryan Cales</div>';
+  container.appendChild(titleBar);
+
+  const introTexts = [
+    "Dear Reader,",
+    "This is a choose-your-own-adventure book about a party.",
+    "You are a recent high school graduate. Your brother Tommy, a rising senior at college, is throwing you a party at your mother's house, where you both live. There will be loads of people, loads of alcohol, and at some point, the police. The night will go a lot of ways depending on what you do.",
+    "<strong>Things this book teaches:</strong> what the Fourth Amendment protects at a front porch, what consent means at a doorway, when an officer can come inside and when they can't, what each charge costs, what to do when nothing else holds.",
+    "<strong>What this book doesn't teach:</strong> what police will actually do. What officers do with the law in the moment depends on who they are, who you are, and a lot the law doesn't control. You'll usually get cops who respect the rule you've cited — many people in similar situations don't get that version.",
+    "Good luck. Not the kind in the other books."
+  ];
+
+  const textDiv = document.createElement('div');
+  textDiv.id = 'intro-text';
+  textDiv.innerHTML = introTexts.map((t, i) =>
+    i === 0 ? `<span class="intro-label">${t}</span>` : `<p>${t}</p>`
+  ).join('');
+  container.appendChild(textDiv);
 
   const btn = document.createElement('button');
   btn.id = 'start-btn';
-  btn.textContent = 'Begin';
+  btn.textContent = 'Begin the Night';
   btn.onclick = () => {
     history = [];
-    currentPassage = 1;
+    current = 1;
     render();
   };
-
-  div.appendChild(btn);
-  container.appendChild(div);
+  container.appendChild(btn);
 }
 
 function renderPassage(container, num) {
   const p = passages[num];
   if (!p) return;
 
-  // Passage number indicator
-  const numEl = document.createElement('div');
-  numEl.id = 'passage-number';
-  numEl.textContent = `passage ${num}`;
-  container.appendChild(numEl);
+  // Passage tag
+  const tag = document.createElement('div');
+  tag.id = 'passage-tag';
+  tag.textContent = `passage ${num}`;
+  container.appendChild(tag);
 
   // Text
   const textEl = document.createElement('div');
   textEl.id = 'passage-text';
-  textEl.innerHTML = p.text.map(t => `<p>${t}</p>`).join('');
+
+  const paragraphs = p.text.map(t => {
+    const isDialogue = t.startsWith('"') || t.startsWith('&ldquo;') || t.startsWith('“');
+    return `<p${isDialogue ? " class='is-dialogue'" : ''}>${t}</p>`;
+  }).join('');
+
+  textEl.innerHTML = paragraphs;
   container.appendChild(textEl);
 
   if (p.end) {
-    // End card
-    const endCard = document.createElement('div');
-    endCard.id = 'end-card';
-    if (p.endType === 'good') endCard.classList.add('good');
+    renderEndCard(container, p.endType);
+    renderNotes(container, p.text.join(' '));
 
-    const label = p.endType === 'good' ? 'THE END' : 'THE END';
-    endCard.innerHTML = `<h2>${label}</h2>`;
-
-    container.appendChild(endCard);
-
-    // Notes if referenced
-    renderNotes(container);
-
-    // Restart
     const restartBtn = document.createElement('button');
     restartBtn.id = 'restart-btn';
     restartBtn.textContent = 'Start over';
-    restartBtn.onclick = () => {
-      currentPassage = 'intro';
-      history = [];
-      render();
-    };
+    restartBtn.onclick = () => { current = 'intro'; history = []; render(); };
     container.appendChild(restartBtn);
 
   } else if (p.auto) {
-    // Auto-continue
     const btn = document.createElement('button');
-    btn.className = 'choice-btn';
-    btn.style.marginTop = '2rem';
-    btn.textContent = 'Continue →';
-    btn.onclick = () => {
-      history.push(num);
-      currentPassage = p.auto;
-      render();
-      window.scrollTo(0, 0);
-    };
+    btn.className = 'continue-btn';
+    btn.textContent = 'Continue ';
+    btn.onclick = () => { history.push(num); current = p.auto; render(); };
     container.appendChild(btn);
 
   } else if (p.choices) {
@@ -1166,12 +1449,7 @@ function renderPassage(container, num) {
       const btn = document.createElement('button');
       btn.className = 'choice-btn';
       btn.textContent = choice.text;
-      btn.onclick = () => {
-        history.push(num);
-        currentPassage = choice.to;
-        render();
-        window.scrollTo(0, 0);
-      };
+      btn.onclick = () => { history.push(num); current = choice.to; render(); };
       choicesEl.appendChild(btn);
     });
 
@@ -1179,25 +1457,41 @@ function renderPassage(container, num) {
   }
 }
 
-function renderNotes(container) {
-  // Find which note refs appear in the current passage text
-  const p = passages[currentPassage];
-  const fullText = p.text.join(' ');
-  const referencedNotes = notes.filter(n => {
-    const regex = new RegExp(`note-ref[^>]*>${n.num}<`);
-    return regex.test(fullText);
-  });
+function renderEndCard(container, type) {
+  const icons = { bad: '⚖️', good: '🎉', neutral: '📋' };
+  const labels = { bad: 'The End', good: 'The End — Victory', neutral: 'The End' };
 
-  if (referencedNotes.length === 0) return;
+  const card = document.createElement('div');
+  card.id = 'end-card';
+  if (type === 'good') card.classList.add('good');
+  if (type === 'neutral') card.classList.add('neutral');
+
+  card.innerHTML = `
+    <div class="end-bar"></div>
+    <div class="end-body">
+      <span class="end-icon">${icons[type] || '⚖️'}</span>
+      <span class="end-label">${labels[type] || 'The End'}</span>
+    </div>
+  `;
+  container.appendChild(card);
+}
+
+function renderNotes(container, text) {
+  const referenced = notes.filter(n => {
+    const re = new RegExp(`note-ref[^>]*>${n.num}<`);
+    return re.test(text);
+  });
+  if (!referenced.length) return;
 
   const notesEl = document.createElement('div');
   notesEl.id = 'notes-section';
-  notesEl.innerHTML = '<h3>NOTES</h3>' +
-    referencedNotes.map(n => `<p><strong>${n.num}.</strong> ${n.text}</p>`).join('');
+  notesEl.innerHTML = '<h3>Legal Notes</h3>' +
+    referenced.map(n => `<p><strong>${n.num}.</strong> ${n.text}</p>`).join('');
   container.appendChild(notesEl);
 }
 
-// Initial render
+// ── START ─────────────────────────────────────────────────────────────────────
+setScene('intro');
 render();
 </script>
 </body>
