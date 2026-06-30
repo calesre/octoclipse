@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Session 1 Handout — AI Literacy for Biology Faculty</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #990000;
+    --gray: #333;
+    --light: #f5f1eb;
+    --accent: #c8a96e;
+    --border: #ddd;
+    --text: #1a1a1a;
+    --dim: #555;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--text);
+    background: white;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* Print */
+  @media print {
+    body { padding: 1.5rem; font-size: 11.5px; }
+    .no-print { display: none; }
+  }
+
+  /* ── HEADER ── */
+  .doc-header {
+    border-bottom: 3px solid var(--red);
+    padding-bottom: 1rem;
+    margin-bottom: 1.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .doc-header .eyebrow {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.3rem;
+  }
+
+  .doc-header h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--gray);
+    line-height: 1.2;
+  }
+
+  .doc-header .meta {
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--dim);
+    line-height: 1.6;
+  }
+
+  /* ── SECTION ── */
+  section {
+    margin-bottom: 1.8rem;
+  }
+
+  section h2 {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  /* ── HOMEWORK OPTIONS ── */
+  .hw-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.8rem;
+  }
+
+  @media (max-width: 600px) { .hw-grid { grid-template-columns: 1fr; } }
+
+  .hw-card {
+    background: var(--light);
+    border-top: 3px solid var(--red);
+    border-radius: 0 0 4px 4px;
+    padding: 0.9rem 1rem;
+  }
+
+  .hw-card .num {
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.3rem;
+  }
+
+  .hw-card h3 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gray);
+    margin-bottom: 0.35rem;
+    line-height: 1.3;
+  }
+
+  .hw-card p {
+    font-size: 0.78rem;
+    color: var(--dim);
+    line-height: 1.55;
+  }
+
+  /* ── REFLECTION PROMPTS ── */
+  .prompt-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .prompt-list li {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.6rem;
+  }
+
+  .prompt-list li:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .prompt-list .q-num {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--red);
+    flex-shrink: 0;
+    width: 1.4rem;
+    padding-top: 0.05rem;
+  }
+
+  .prompt-list li p {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  /* ── QUICK REF ── */
+  .quick-ref {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+
+  @media (max-width: 550px) { .quick-ref { grid-template-columns: 1fr; } }
+
+  .ref-card {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.8rem 1rem;
+  }
+
+  .ref-card h3 {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--gray);
+    margin-bottom: 0.4rem;
+  }
+
+  .ref-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .ref-card ul li {
+    font-size: 0.77rem;
+    color: var(--dim);
+    padding-left: 0.9rem;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .ref-card ul li::before {
+    content: '›';
+    position: absolute; left: 0;
+    color: var(--red); font-weight: 700;
+  }
+
+  /* ── NOTES ── */
+  .notes-area {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1rem;
+  }
+
+  .notes-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .notes-lines .line {
+    border-bottom: 1px solid #e8e4de;
+    height: 2rem;
+  }
+
+  /* ── FOOTER ── */
+  .doc-footer {
+    margin-top: 2rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.68rem;
+    color: #999;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .print-btn {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    padding: 0.5rem 1.2rem;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+  }
+
+  .print-btn:hover { background: #7a0000; }
+</style>
+</head>
+<body>
+
+<button class="print-btn no-print" onclick="window.print()">Print / Save as PDF</button>
+
+<div class="doc-header">
+  <div>
+    <div class="eyebrow">Developing AI Literacy Through Biological Writing</div>
+    <h1>Session 1: Foundations<br><span style="font-weight:400; font-style:italic; font-size:1.1rem;">Understanding the Many Versions of AI</span></h1>
+  </div>
+  <div class="meta">
+    Tuesday, June 30, 2026<br>
+    1:00 – 2:00 pm ET<br>
+    Gottwald D100<br>
+    Presenter: Ryan Cales
+  </div>
+</div>
+
+<section>
+  <h2>Key Concepts from Today</h2>
+  <div class="quick-ref">
+    <div class="ref-card">
+      <h3>The Evolution of AI</h3>
+      <ul>
+        <li><strong>Autocomplete</strong> — statistical next-word prediction (2017–2020)</li>
+        <li><strong>Conversational AI</strong> — context, instructions, coherent text (2022–23)</li>
+        <li><strong>Thinking models</strong> — reason before responding, catch errors (2024+)</li>
+        <li><strong>Agentic AI</strong> — plans, acts, uses tools autonomously (now)</li>
+      </ul>
+    </div>
+    <div class="ref-card">
+      <h3>Roles AI Can Play</h3>
+      <ul>
+        <li><strong>Editor</strong> — feedback on clarity, structure, scientific precision</li>
+        <li><strong>TA</strong> — answers student questions about concepts and protocols</li>
+        <li><strong>Collaborator</strong> — brainstorms, argues alternatives, develops ideas</li>
+        <li><strong>Analyst</strong> — data interpretation, discussion question generation</li>
+        <li><strong>Assignment auditor</strong> — finds unclear or missing guidance</li>
+      </ul>
+    </div>
+    <div class="ref-card">
+      <h3>SpiderAI vs. Claude Pro</h3>
+      <ul>
+        <li>SpiderAI: free via UR login, multiple models, data privacy</li>
+        <li>Claude Pro (~$20/mo): extended thinking, longer context, agentic features</li>
+        <li>Biology dept. covers one-month Claude Pro sub (sign up by July 13)</li>
+        <li>Both support file uploads and multi-turn conversation</li>
+      </ul>
+    </div>
+    <div class="ref-card">
+      <h3>Thinking vs. Non-Thinking Models</h3>
+      <ul>
+        <li>Standard: fast, good for editing, explaining, generating options</li>
+        <li>Thinking: slower, reasons through problems, flags uncertainty</li>
+        <li>Use thinking for: complex analysis, research tasks, multi-step logic</li>
+        <li>Both can be wrong — you still need to check</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Homework — Choose One (come ready to share at Session 2)</h2>
+  <div class="hw-grid">
+    <div class="hw-card">
+      <div class="num">Option A</div>
+      <h3>Test Your Lab Assignment</h3>
+      <p>Provide AI with your lab protocols and sample data. How much of the assignment can it complete? What does it struggle with? What would a student need to truly understand to fix its errors?</p>
+    </div>
+    <div class="hw-card">
+      <div class="num">Option B</div>
+      <h3>Improve Assignment Clarity</h3>
+      <p>Upload one of your existing lab assignments and ask AI to identify confusing language, missing context, or points of emphasis a student might miss. Does it find real issues?</p>
+    </div>
+    <div class="hw-card">
+      <div class="num">Option C</div>
+      <h3>AI as TA</h3>
+      <p>Upload your lab documents and rubric, then ask AI to answer the most common questions your students ask you. Is the guidance accurate? What would you correct or add?</p>
+    </div>
+  </div>
+  <p style="font-size:0.77rem; color:var(--dim); margin-top:0.7rem;">
+    <strong>Also before Session 2:</strong> Install Claude Pro or ChatGPT Plus if you'd like to use it for the hands-on work on July 8. The Biology department will cover one month of Claude Pro — contact [coordinator] to arrange reimbursement.
+  </p>
+</section>
+
+<section>
+  <h2>Reflection Prompts — Think through these before July 8</h2>
+  <ul class="prompt-list">
+    <li>
+      <span class="q-num">Q1</span>
+      <p>What surprised you most about what AI could (or couldn't) do with your assignment or documents?</p>
+    </li>
+    <li>
+      <span class="q-num">Q2</span>
+      <p>If a student used AI to help complete your lab report, at what point did they stop learning something important? Is that point visible to you as the grader?</p>
+    </li>
+    <li>
+      <span class="q-num">Q3</span>
+      <p>What part of your current assignments would be <em>impossible</em> for AI to fake well — and is that by design, or incidental?</p>
+    </li>
+    <li>
+      <span class="q-num">Q4</span>
+      <p>What's one thing AI could genuinely help your students understand better — something you struggle to reach all of them on — that you might try before Session 2?</p>
+    </li>
+    <li>
+      <span class="q-num">Q5</span>
+      <p>What does "academic integrity" mean in a world where AI is freely available to students, TAs, and faculty alike? What's the principle you're actually trying to protect?</p>
+    </li>
+  </ul>
+</section>
+
+<section>
+  <h2>Notes</h2>
+  <div class="notes-area">
+    <div class="notes-lines">
+      <div class="line"></div>
+      <div class="line"></div>
+      <div class="line"></div>
+      <div class="line"></div>
+      <div class="line"></div>
+      <div class="line"></div>
+      <div class="line"></div>
+      <div class="line"></div>
+    </div>
+  </div>
+</section>
+
+<div class="doc-footer">
+  <span>University of Richmond — Biology Department AI Literacy Series</span>
+  <span>Session 2: July 8 · Session 3: July 13 · Gottwald D100</span>
+</div>
+
+</body>
+</html>

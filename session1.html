@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Literacy — Session 1: Foundations</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ur-red: #990000;
+    --ur-red-dim: #6b0000;
+    --ur-gray: #333333;
+    --ur-light: #f5f1eb;
+    --ur-warm: #e8dfd0;
+    --accent: #c8a96e;
+    --text: #1a1a1a;
+    --text-dim: #555;
+    --surface: #ffffff;
+    --surface2: #faf8f5;
+    --border: #ddd;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #111;
+    overflow: hidden;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  /* ── SLIDESHOW SHELL ── */
+  #deck {
+    width: 100vw; height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+    background: var(--surface);
+  }
+
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── SLIDE LAYOUTS ── */
+
+  /* TITLE SLIDE */
+  .slide-title {
+    background: linear-gradient(135deg, #0a0a14 0%, #1a0505 60%, #2a0808 100%);
+    color: white;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide-title::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 30% 60%, rgba(153,0,0,0.25) 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 30%, rgba(200,169,110,0.1) 0%, transparent 40%);
+  }
+
+  .slide-title .title-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 800px;
+    padding: 2rem;
+  }
+
+  .slide-title .eyebrow {
+    font-size: clamp(0.65rem, 1.5vw, 0.8rem);
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.2rem;
+  }
+
+  .slide-title h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1.15;
+    color: #f8f3ec;
+    margin-bottom: 1rem;
+  }
+
+  .slide-title .subtitle {
+    font-size: clamp(0.9rem, 2vw, 1.15rem);
+    color: rgba(255,255,255,0.55);
+    font-weight: 300;
+    margin-bottom: 2.5rem;
+  }
+
+  .slide-title .meta-row {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .slide-title .meta-item {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.05em;
+  }
+
+  .slide-title .meta-item strong {
+    display: block;
+    color: rgba(255,255,255,0.85);
+    font-weight: 500;
+    margin-bottom: 0.15rem;
+  }
+
+  /* STANDARD SLIDE */
+  .slide-standard {
+    background: var(--surface);
+  }
+
+  .slide-standard .slide-header {
+    background: var(--ur-red);
+    color: white;
+    padding: clamp(1rem, 2.5vh, 1.5rem) clamp(1.5rem, 4vw, 3rem);
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    flex-shrink: 0;
+  }
+
+  .slide-standard .slide-header .section-num {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .slide-standard .slide-header h2 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .slide-standard .slide-body {
+    flex: 1;
+    padding: clamp(1.5rem, 3vh, 2.5rem) clamp(1.5rem, 4vw, 3rem);
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* ACCENT SLIDE */
+  .slide-accent {
+    background: var(--ur-light);
+  }
+
+  .slide-accent .slide-header {
+    background: var(--ur-gray);
+  }
+
+  /* DARK SLIDE */
+  .slide-dark {
+    background: #0f0f18;
+    color: white;
+  }
+
+  .slide-dark .slide-header {
+    background: rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .slide-dark .slide-header h2 {
+    color: #f0ebe0;
+  }
+
+  .slide-dark .slide-header .section-num {
+    color: var(--accent);
+  }
+
+  .slide-dark .slide-body {
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* ── CONTENT COMPONENTS ── */
+
+  /* Big text / pull quote */
+  .big-statement {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.35;
+    color: var(--ur-red);
+    max-width: 820px;
+    margin-bottom: 1.5rem;
+  }
+
+  .slide-dark .big-statement {
+    color: var(--accent);
+  }
+
+  .big-statement em { font-style: normal; font-weight: 600; }
+
+  /* Sub-note below big statement */
+  .sub-note {
+    font-size: clamp(0.85rem, 1.8vw, 1rem);
+    color: var(--text-dim);
+    max-width: 700px;
+    line-height: 1.7;
+  }
+
+  .slide-dark .sub-note { color: rgba(255,255,255,0.5); }
+
+  /* Bullet list */
+  .bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    max-width: 820px;
+  }
+
+  .bullet-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .slide-dark .bullet-list li { color: rgba(255,255,255,0.85); }
+
+  .bullet-list li::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ur-red);
+    margin-top: 0.42em;
+    flex-shrink: 0;
+  }
+
+  .slide-dark .bullet-list li::before { background: var(--accent); }
+
+  .bullet-list li strong { color: var(--ur-red); font-weight: 600; }
+  .slide-dark .bullet-list li strong { color: var(--accent); }
+
+  .bullet-list li .sub {
+    display: block;
+    font-size: 0.85em;
+    color: var(--text-dim);
+    margin-top: 0.2rem;
+  }
+
+  .slide-dark .bullet-list li .sub { color: rgba(255,255,255,0.45); }
+
+  /* Two-column layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    max-width: 900px;
+  }
+
+  .col-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.4rem 1.6rem;
+  }
+
+  .slide-dark .col-card {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.1);
+  }
+
+  .col-card h3 {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ur-red);
+    margin-bottom: 1rem;
+  }
+
+  .slide-dark .col-card h3 { color: var(--accent); }
+
+  .col-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .col-card ul li {
+    font-size: clamp(0.82rem, 1.6vw, 0.95rem);
+    line-height: 1.5;
+    padding-left: 1rem;
+    position: relative;
+    color: var(--text);
+  }
+
+  .slide-dark .col-card ul li { color: rgba(255,255,255,0.8); }
+
+  .col-card ul li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--ur-red);
+    font-weight: 700;
+  }
+
+  .slide-dark .col-card ul li::before { color: var(--accent); }
+
+  /* Role cards */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    max-width: 900px;
+  }
+
+  .role-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    transition: border-color 0.2s;
+  }
+
+  .role-card:hover { border-color: var(--ur-red); }
+
+  .role-card .role-icon {
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .role-card h3 {
+    font-size: clamp(0.85rem, 1.8vw, 1rem);
+    font-weight: 600;
+    color: var(--ur-red);
+    margin-bottom: 0.3rem;
+  }
+
+  .role-card p {
+    font-size: clamp(0.75rem, 1.4vw, 0.85rem);
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* Agenda list */
+  .agenda-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 720px;
+  }
+
+  .agenda-list li {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .agenda-list li:last-child { border-bottom: none; }
+
+  .agenda-list .num {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--ur-red);
+    min-width: 2rem;
+    padding: 1rem 1rem 1rem 0;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .agenda-list .content {
+    padding: 1rem 0;
+    flex: 1;
+  }
+
+  .agenda-list .title-text {
+    font-size: clamp(0.9rem, 2vw, 1.05rem);
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.15rem;
+  }
+
+  .agenda-list .desc {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  /* Timeline / evolution */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 780px;
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+  }
+
+  .timeline-item .t-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .timeline-item .t-dot {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--ur-red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .timeline-item .t-line {
+    width: 2px;
+    flex: 1;
+    min-height: 2rem;
+    background: var(--border);
+    margin: 0.3rem 0;
+  }
+
+  .timeline-item:last-child .t-line { display: none; }
+
+  .timeline-item .t-content {
+    padding-bottom: 1.5rem;
+    flex: 1;
+  }
+
+  .timeline-item .t-content h3 {
+    font-size: clamp(0.95rem, 2vw, 1.1rem);
+    font-weight: 600;
+    color: var(--ur-red);
+    margin-bottom: 0.3rem;
+  }
+
+  .timeline-item .t-content p {
+    font-size: clamp(0.82rem, 1.6vw, 0.92rem);
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* Highlight box */
+  .highlight-box {
+    background: #fff8ee;
+    border-left: 4px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 1rem 1.4rem;
+    margin-top: 1.5rem;
+    max-width: 780px;
+    font-size: clamp(0.85rem, 1.7vw, 0.97rem);
+    color: var(--text-dim);
+    line-height: 1.65;
+  }
+
+  .highlight-box strong { color: var(--ur-gray); }
+
+  .slide-dark .highlight-box {
+    background: rgba(200,169,110,0.08);
+    border-left-color: var(--accent);
+    color: rgba(255,255,255,0.6);
+  }
+
+  .slide-dark .highlight-box strong { color: rgba(255,255,255,0.9); }
+
+  /* Activity block */
+  .activity-box {
+    background: var(--ur-red);
+    color: white;
+    border-radius: 8px;
+    padding: 1.8rem 2rem;
+    max-width: 820px;
+  }
+
+  .activity-box .activity-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 0.6rem;
+  }
+
+  .activity-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+    font-weight: 600;
+    margin-bottom: 1rem;
+    line-height: 1.3;
+  }
+
+  .activity-box ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .activity-box ul li {
+    font-size: clamp(0.85rem, 1.7vw, 0.97rem);
+    padding-left: 1.2rem;
+    position: relative;
+    opacity: 0.9;
+    line-height: 1.5;
+  }
+
+  .activity-box ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    font-weight: 700;
+  }
+
+  /* Homework card */
+  .hw-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    max-width: 900px;
+  }
+
+  .hw-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--ur-red);
+    border-radius: 0 0 6px 6px;
+    padding: 1.2rem 1.4rem;
+  }
+
+  .hw-card .hw-num {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ur-red);
+    margin-bottom: 0.5rem;
+  }
+
+  .hw-card h3 {
+    font-size: clamp(0.9rem, 1.8vw, 1rem);
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+    line-height: 1.3;
+  }
+
+  .hw-card p {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.55;
+  }
+
+  /* Session series footer */
+  .series-bar {
+    display: flex;
+    gap: 0;
+    margin-top: 1.5rem;
+    max-width: 820px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .series-session {
+    flex: 1;
+    padding: 0.9rem 1.2rem;
+    border-right: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .series-session:last-child { border-right: none; }
+
+  .series-session.current { background: var(--ur-red); color: white; }
+
+  .series-session .s-label {
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+    opacity: 0.7;
+  }
+
+  .series-session.current .s-label { color: rgba(255,255,255,0.7); }
+
+  .series-session .s-title {
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--text);
+  }
+
+  .series-session.current .s-title { color: white; }
+
+  .series-session .s-date {
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    margin-top: 0.2rem;
+  }
+
+  .series-session.current .s-date { color: rgba(255,255,255,0.65); }
+
+  /* Comparison table */
+  .compare-table {
+    width: 100%;
+    max-width: 820px;
+    border-collapse: collapse;
+    font-size: clamp(0.8rem, 1.6vw, 0.92rem);
+  }
+
+  .compare-table th {
+    background: var(--ur-red);
+    color: white;
+    padding: 0.8rem 1rem;
+    text-align: left;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .compare-table th:first-child { border-radius: 6px 0 0 0; }
+  .compare-table th:last-child { border-radius: 0 6px 0 0; }
+
+  .compare-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .compare-table tr:nth-child(even) td { background: var(--surface2); }
+
+  .compare-table td:first-child {
+    font-weight: 500;
+    color: var(--ur-red);
+    white-space: nowrap;
+  }
+
+  /* ── PROGRESS / NAV ── */
+  #progress-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(0,0,0,0.1);
+    z-index: 200;
+  }
+
+  #progress-fill {
+    height: 100%;
+    background: var(--ur-red);
+    transition: width 0.4s ease;
+  }
+
+  #slide-counter {
+    position: fixed;
+    bottom: 12px;
+    right: 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.5);
+    z-index: 200;
+    background: rgba(0,0,0,0.5);
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    backdrop-filter: blur(4px);
+  }
+
+  #nav-hint {
+    position: fixed;
+    bottom: 12px;
+    left: 16px;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.3);
+    z-index: 200;
+  }
+
+  /* ── UR LOGO MARK ── */
+  .ur-mark {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    opacity: 0.6;
+  }
+
+  .ur-mark .ur-spider {
+    width: 24px;
+    height: 24px;
+    background: var(--ur-red);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 700;
+  }
+
+  .ur-mark span {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+  }
+
+  .slide-dark .ur-mark span { color: rgba(255,255,255,0.4); }
+  .slide-title .ur-mark { opacity: 0.5; }
+  .slide-title .ur-mark span { color: rgba(255,255,255,0.6); }
+
+  /* spacer */
+  .spacer { margin-top: 1rem; }
+  .spacer-lg { margin-top: 2rem; }
+
+  /* label */
+  .overline {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ur-red);
+    margin-bottom: 0.7rem;
+    display: block;
+  }
+
+  .slide-dark .overline { color: var(--accent); }
+
+  /* bold call-out number */
+  .stat-row {
+    display: flex;
+    gap: 2.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .stat .num { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 700; color: var(--ur-red); line-height: 1; }
+  .stat .label { font-size: 0.75rem; color: var(--text-dim); max-width: 140px; line-height: 1.4; }
+
+  .slide-dark .stat .num { color: var(--accent); }
+  .slide-dark .stat .label { color: rgba(255,255,255,0.5); }
+
+  /* Thinking vs Non-thinking visual */
+  .think-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    max-width: 860px;
+  }
+
+  .think-panel {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+  }
+
+  .think-panel.thinking { border-color: var(--ur-red); }
+
+  .think-panel .think-header {
+    padding: 0.8rem 1.2rem;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .think-panel.thinking .think-header { background: var(--ur-red); color: white; }
+
+  .think-panel .think-header .think-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .think-panel .think-body {
+    padding: 1.2rem;
+    font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+    line-height: 1.65;
+    color: var(--text-dim);
+    min-height: 120px;
+  }
+
+  .think-panel.thinking .think-body { color: var(--text); }
+
+  /* responsive */
+  @media (max-width: 700px) {
+    .two-col, .think-compare { grid-template-columns: 1fr; }
+    .role-grid { grid-template-columns: repeat(2, 1fr); }
+    .series-bar { flex-direction: column; }
+    .series-session { border-right: none; border-bottom: 1px solid var(--border); }
+    .series-session:last-child { border-bottom: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 1: TITLE -->
+  <div class="slide slide-title active">
+    <div class="ur-mark">
+      <div class="ur-spider">UR</div>
+      <span>University of Richmond</span>
+    </div>
+    <div class="title-inner">
+      <div class="eyebrow">Developing AI Literacy Through the Lens of Biological Writing &nbsp;·&nbsp; Session 1 of 3</div>
+      <h1>Foundations:<br>Understanding the Many<br>Versions of AI</h1>
+      <div class="subtitle">What AI can do today — and what that means for teaching and research</div>
+      <div class="meta-row">
+        <div class="meta-item">
+          <strong>Tuesday, June 30, 2026</strong>
+          1:00 – 2:00 pm ET
+        </div>
+        <div class="meta-item">
+          <strong>Location</strong>
+          Gottwald D100
+        </div>
+        <div class="meta-item">
+          <strong>Facilitator</strong>
+          Ryan Cales
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 2: SERIES OVERVIEW -->
+  <div class="slide slide-standard">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">Overview</span>
+      <h2>The Three-Session Arc</h2>
+    </div>
+    <div class="slide-body">
+      <span class="overline">Where we're headed together</span>
+      <div class="series-bar">
+        <div class="series-session current">
+          <div class="s-label">Session 1 · Today</div>
+          <div class="s-title">Foundations: Understanding the Many Versions of AI</div>
+          <div class="s-date">June 30, 1–2 pm</div>
+        </div>
+        <div class="series-session">
+          <div class="s-label">Session 2</div>
+          <div class="s-title">AI and Teaching: Exploring Biology Lab Reports</div>
+          <div class="s-date">July 8, 1–2 pm</div>
+        </div>
+        <div class="series-session">
+          <div class="s-label">Session 3</div>
+          <div class="s-title">AI and Research: Exploring Research Workflows</div>
+          <div class="s-date">July 13, 1–2 pm</div>
+        </div>
+      </div>
+      <div class="highlight-box">
+        <strong>Note:</strong> If you purchase a one-month Claude Pro subscription between now and July 13, the Biology department will cover it. Bring your laptop today — we'll be exploring SpiderAI and Claude hands-on.
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 3: TODAY'S AGENDA -->
+  <div class="slide slide-standard slide-accent">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">Today</span>
+      <h2>What We'll Cover</h2>
+    </div>
+    <div class="slide-body">
+      <ul class="agenda-list">
+        <li>
+          <span class="num">01</span>
+          <div class="content">
+            <div class="title-text">From Text Generator to Collaborator</div>
+            <div class="desc">The real story of what AI is today — and how fast it got here</div>
+          </div>
+        </li>
+        <li>
+          <span class="num">02</span>
+          <div class="content">
+            <div class="title-text">Roles AI Can Play</div>
+            <div class="desc">Editor, TA, collaborator, researcher — and how to think about each</div>
+          </div>
+        </li>
+        <li>
+          <span class="num">03</span>
+          <div class="content">
+            <div class="title-text">Agentic AI: What It Means</div>
+            <div class="desc">Why "thinking" AI is different — and what that unlocks</div>
+          </div>
+        </li>
+        <li>
+          <span class="num">04</span>
+          <div class="content">
+            <div class="title-text">SpiderAI Walkthrough + Live Activity</div>
+            <div class="desc">Comparing models; trying tasks across thinking and non-thinking AI</div>
+          </div>
+        </li>
+        <li>
+          <span class="num">05</span>
+          <div class="content">
+            <div class="title-text">Andrew & Ryan's BIOL200/202 Exploration</div>
+            <div class="desc">What happened when we fed AI our own lab assignments</div>
+          </div>
+        </li>
+        <li>
+          <span class="num">06</span>
+          <div class="content">
+            <div class="title-text">Homework & Reflection Prompts</div>
+            <div class="desc">What to explore before Session 2</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 4: OPENING QUESTION -->
+  <div class="slide slide-dark">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">01</span>
+      <h2>Let's Start Here</h2>
+    </div>
+    <div class="slide-body">
+      <p class="big-statement">"What do you think AI <em>actually is</em> right now?"</p>
+      <p class="sub-note">Not in 2021. Not in sci-fi. Today — June 2026 — what is it capable of, and what role is it playing in your students' work already?</p>
+      <div class="highlight-box" style="margin-top: 2rem;">
+        <strong>Think-pair:</strong> Turn to someone next to you. One sentence each — what's your mental model of how these tools work?
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 5: EVOLUTION OF AI -->
+  <div class="slide slide-standard">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">01</span>
+      <h2>From Text Generator to Collaborator</h2>
+    </div>
+    <div class="slide-body">
+      <span class="overline">A very fast evolution</span>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="t-marker">
+            <div class="t-dot">1</div>
+            <div class="t-line"></div>
+          </div>
+          <div class="t-content">
+            <h3>Autocomplete (2017–2020)</h3>
+            <p>Statistical next-word prediction. Useful for finishing sentences; not for reasoning. Think of Gmail's "Smart Compose" — helpful, dumb.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-marker">
+            <div class="t-dot">2</div>
+            <div class="t-line"></div>
+          </div>
+          <div class="t-content">
+            <h3>Conversational AI (2022–2023)</h3>
+            <p>ChatGPT's arrival. AI could hold context, follow instructions, write coherent long-form text. Suddenly students could produce passable lab reports in minutes.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-marker">
+            <div class="t-dot">3</div>
+            <div class="t-line"></div>
+          </div>
+          <div class="t-content">
+            <h3>Reasoning & Thinking Models (2024–present)</h3>
+            <p>Models that <em>pause and think</em> before responding — working through multi-step problems, checking their own logic, catching errors. This changes what AI can actually do.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-marker">
+            <div class="t-dot">4</div>
+            <div class="t-line"></div>
+          </div>
+          <div class="t-content">
+            <h3>Agentic AI (now)</h3>
+            <p>AI that can plan, use tools, execute multi-step tasks autonomously — browse the web, write and run code, manage files. AI as a collaborator that <em>acts</em>, not just responds.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 6: AI TODAY -->
+  <div class="slide slide-standard">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">01</span>
+      <h2>AI Today Is a Collaborator</h2>
+    </div>
+    <div class="slide-body">
+      <p class="big-statement">Generative AI in 2026 is not autocomplete.<br>It <em>reasons</em>.</p>
+      <div class="spacer"></div>
+      <div class="two-col">
+        <div class="col-card">
+          <h3>What it can do well</h3>
+          <ul>
+            <li>Synthesize and summarize research literature</li>
+            <li>Explain complex concepts at multiple levels</li>
+            <li>Analyze data and generate follow-up questions</li>
+            <li>Give detailed, substantive feedback on writing</li>
+            <li>Walk through multi-step lab calculations</li>
+            <li>Identify gaps and inconsistencies in arguments</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <h3>What still requires you</h3>
+          <ul>
+            <li>Experimental design and scientific judgment</li>
+            <li>Knowing whether its claims are actually true</li>
+            <li>Interpreting results in biological context</li>
+            <li>Relationship with students and pedagogy</li>
+            <li>Deciding what learning goals matter</li>
+            <li>Catching confident-sounding errors</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 7: ROLES -->
+  <div class="slide slide-standard">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">02</span>
+      <h2>Roles AI Can Play</h2>
+    </div>
+    <div class="slide-body">
+      <span class="overline">Especially in a biology classroom and research context</span>
+      <div class="role-grid">
+        <div class="role-card">
+          <span class="role-icon">✏️</span>
+          <h3>Editor</h3>
+          <p>Reviews writing for clarity, structure, citation gaps, and scientific precision. Can be as specific or general as you ask.</p>
+        </div>
+        <div class="role-card">
+          <span class="role-icon">🤝</span>
+          <h3>Collaborator</h3>
+          <p>Brainstorms approaches, argues alternative hypotheses, helps develop ideas — a thinking partner available at 2 am.</p>
+        </div>
+        <div class="role-card">
+          <span class="role-icon">🎓</span>
+          <h3>Teaching Assistant</h3>
+          <p>Answers student questions about concepts, protocols, and expectations — patiently, repeatedly, and without judgment.</p>
+        </div>
+        <div class="role-card">
+          <span class="role-icon">🔬</span>
+          <h3>Research Tool</h3>
+          <p>Finds patterns in literature, helps draft methods, explains statistical approaches, suggests follow-up directions.</p>
+        </div>
+        <div class="role-card">
+          <span class="role-icon">📊</span>
+          <h3>Data Analyst</h3>
+          <p>Walks through Excel/R workflows, interprets outputs, flags suspicious values, and suggests appropriate visualizations.</p>
+        </div>
+        <div class="role-card">
+          <span class="role-icon">🗂️</span>
+          <h3>Assignment Designer</h3>
+          <p>Helps identify unclear language, missing scaffolding, or ambiguous rubric criteria in your existing assignments.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 8: GOOD TA -->
+  <div class="slide slide-dark">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">02</span>
+      <h2>What Makes a Good TA?</h2>
+    </div>
+    <div class="slide-body">
+      <p class="big-statement">Before we talk about AI as a TA,<br>what do <em>we</em> want from one?</p>
+      <div class="spacer"></div>
+      <ul class="bullet-list">
+        <li><strong>Available</strong> — can answer questions at any hour, on any draft</li>
+        <li><strong>Patient</strong> — explains the same concept ten different ways without frustration</li>
+        <li><strong>Calibrated</strong> — knows when to give an answer vs. ask a guiding question</li>
+        <li><strong>Consistent</strong> — applies the same standards to every student</li>
+        <li><strong>Honest</strong> — tells you when your reasoning has a gap, even if you don't want to hear it</li>
+        <li><strong>Planful</strong> — can break down a complex task and help you think through it step by step</li>
+      </ul>
+      <div class="highlight-box">
+        The last three — <strong>calibration, consistency, and planning</strong> — are exactly what <em>thinking AI</em> does better than earlier models.
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 9: AGENTIC AI -->
+  <div class="slide slide-standard">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">03</span>
+      <h2>Agentic AI: What It Means</h2>
+    </div>
+    <div class="slide-body">
+      <span class="overline">The shift from "respond" to "act"</span>
+      <div class="two-col">
+        <div>
+          <ul class="bullet-list">
+            <li><strong>Standard AI:</strong> You give a prompt → it gives a response. One turn, one output.</li>
+            <li><strong>Thinking AI:</strong> Before responding, the model works through the problem internally — considering alternatives, checking logic, revising its plan.</li>
+            <li><strong>Agentic AI:</strong> The model can take <em>actions</em> — use tools, run searches, write code, revisit earlier steps — over multiple rounds until a goal is met.</li>
+          </ul>
+          <div class="highlight-box" style="margin-top: 1.2rem;">
+            Agentic AI doesn't just answer "how would I analyze this data?" — it can actually <strong>run the analysis</strong> and return you the results.
+          </div>
+        </div>
+        <div>
+          <div class="col-card" style="height: 100%;">
+            <h3>Real examples today</h3>
+            <ul>
+              <li>Upload a lab protocol + sample data → AI returns a complete analysis with follow-up questions</li>
+              <li>Paste a student draft → AI gives inline feedback with suggested revisions</li>
+              <li>Describe an experiment → AI writes the methods section, flags missing controls</li>
+              <li>Ask it to "find me three papers on X" → it searches and summarizes them</li>
+              <li>Give it a confusing figure → it interprets what the data shows and suggests what's missing</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 10: THINKING VS NON-THINKING -->
+  <div class="slide slide-standard">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">03</span>
+      <h2>Thinking vs. Non-Thinking Models</h2>
+    </div>
+    <div class="slide-body">
+      <span class="overline">The difference matters most for complex tasks</span>
+      <div class="think-compare">
+        <div class="think-panel">
+          <div class="think-header">
+            <span class="think-label">Standard Model — no thinking</span>
+          </div>
+          <div class="think-body">
+            Fast response. Good for: explaining concepts, editing prose, answering straightforward questions, generating options.<br><br>
+            <strong>Weakness:</strong> Can "confidently hallucinate" on nuanced scientific claims or multi-step reasoning without noticing its own errors.
+          </div>
+        </div>
+        <div class="think-panel thinking">
+          <div class="think-header">
+            <span class="think-label">🧠 Thinking / Extended Reasoning Model</span>
+          </div>
+          <div class="think-body">
+            Slower — but works through the problem before responding. Better at: multi-step analysis, catching inconsistencies, research tasks, complex data interpretation.<br><br>
+            <strong>Strength:</strong> More likely to flag uncertainty, consider alternatives, and notice when something "doesn't add up."
+          </div>
+        </div>
+      </div>
+      <div class="highlight-box spacer">
+        <strong>In SpiderAI:</strong> You can switch between models. We'll test this live with a biology task — same prompt, different models, compare outputs.
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 11: SPIDERAI OVERVIEW -->
+  <div class="slide slide-standard slide-accent">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">04</span>
+      <h2>SpiderAI: University of Richmond's Portal</h2>
+    </div>
+    <div class="slide-body">
+      <span class="overline">What's available to you and your students</span>
+      <div class="two-col">
+        <div>
+          <ul class="bullet-list">
+            <li><strong>Access:</strong> Available through your UR login — no personal account needed for basic use</li>
+            <li><strong>Multiple models:</strong> Switch between different AI systems (including thinking models) in one interface</li>
+            <li><strong>File uploads:</strong> Drop in PDFs, spreadsheets, lab protocols, student papers</li>
+            <li><strong>Data privacy:</strong> Your prompts and files are not used to train external models</li>
+            <li><strong>Free for students:</strong> Your students can use this right now, without paying for anything</li>
+          </ul>
+        </div>
+        <div class="col-card">
+          <h3>SpiderAI vs. Claude Pro — at a glance</h3>
+          <ul>
+            <li>SpiderAI: institutional access, multiple models, data protection, free</li>
+            <li>Claude Pro: more powerful thinking modes, longer context window, more autonomous agentic features</li>
+            <li>Claude Pro: better for extended research workflows and complex document analysis</li>
+            <li>Both support file uploads and conversation history</li>
+            <li>Start with SpiderAI; upgrade if you hit its limits</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 12: MODEL COMPARISON -->
+  <div class="slide slide-standard">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">04</span>
+      <h2>Comparing What's Out There</h2>
+    </div>
+    <div class="slide-body">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>Free / Paid</th>
+            <th>Thinking mode?</th>
+            <th>Best for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>SpiderAI</td>
+            <td>Free (UR)</td>
+            <td>Some models, yes</td>
+            <td>Everyday classroom tasks; student use; data privacy</td>
+          </tr>
+          <tr>
+            <td>Claude Pro (Sonnet / Opus)</td>
+            <td>~$20/mo</td>
+            <td>Yes — extended thinking</td>
+            <td>Complex research, long documents, agentic workflows</td>
+          </tr>
+          <tr>
+            <td>ChatGPT Plus (GPT-4o)</td>
+            <td>~$20/mo</td>
+            <td>Yes (o-series)</td>
+            <td>Broad general use; code; image analysis</td>
+          </tr>
+          <tr>
+            <td>Google Gemini Advanced</td>
+            <td>~$20/mo</td>
+            <td>Yes (Gemini 2.0)</td>
+            <td>Google Workspace integration; multimodal tasks</td>
+          </tr>
+          <tr>
+            <td>Free ChatGPT / Claude</td>
+            <td>Free</td>
+            <td>Limited</td>
+            <td>Quick questions; getting started; low-stakes use</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="highlight-box">
+        For the next two sessions, we'll use <strong>SpiderAI</strong> plus any personal subscriptions you set up. The Biology department will reimburse a one-month Claude Pro subscription if you sign up before July 13.
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 13: ACTIVITY -->
+  <div class="slide slide-dark">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">04</span>
+      <h2>Activity: Same Prompt, Different Models</h2>
+    </div>
+    <div class="slide-body">
+      <div class="activity-box">
+        <div class="activity-label">Hands-on — ~10 minutes</div>
+        <h3>Open SpiderAI (or Claude) and try one of these with two different models</h3>
+        <ul>
+          <li>Paste in a paragraph from a student lab report and ask: <em>"What feedback would you give a BIOL202 student on this results section?"</em></li>
+          <li>Give it a short dataset description and ask it to generate 2–3 follow-up discussion questions</li>
+          <li>Ask it to find a specific citation within a citation — watch how thinking vs. non-thinking models differ</li>
+          <li>Upload one of your own published papers and ask: <em>"Summarize the major findings and key arguments"</em> — do the models agree?</li>
+        </ul>
+      </div>
+      <div class="highlight-box spacer">
+        <strong>Note what you notice:</strong> Does the thinking model catch something the standard one misses? Does either one get something wrong? How would you know?
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 14: WHAT AI CAN DO (STUDENT PERSPECTIVE) -->
+  <div class="slide slide-standard">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">05</span>
+      <h2>What AI Can Do: The Student Perspective</h2>
+    </div>
+    <div class="slide-body">
+      <p class="big-statement">Your students are already using this.<br>The question is <em>how</em>.</p>
+      <div class="spacer"></div>
+      <ul class="bullet-list">
+        <li><strong>A student with ChatGPT can produce a complete BIOL202 lab report</strong> in under an hour — including results, discussion, and citations. We tested this.</li>
+        <li><strong>The output isn't always right</strong> — but it's often plausible enough to fool someone skimming the rubric.</li>
+        <li><strong>Some uses are genuinely productive:</strong> AI explaining a confusing concept, helping a student understand what their data means, reviewing a draft for clarity.</li>
+        <li><strong>The gap is judgment:</strong> AI can write the words, but it can't replace the understanding of why the experiment matters or what the data actually tells us.</li>
+        <li><strong>Our goal as educators:</strong> Design for the world where AI exists — not around it.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 15: BIOL200/202 EXPLORATION -->
+  <div class="slide slide-standard slide-accent">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">05</span>
+      <h2>Andrew &amp; Ryan's BIOL200/202 Exploration</h2>
+    </div>
+    <div class="slide-body">
+      <span class="overline">What happened when we tested AI on our own assignments</span>
+      <ul class="bullet-list">
+        <li><strong>The setup:</strong> We took actual BIOL200 and BIOL202 lab assignments — protocols, sample data, rubrics — and fed them to AI models.</li>
+        <li><strong>What we asked:</strong> Could AI complete the data analysis? Generate reasonable discussion questions? Write a passing lab report?</li>
+        <li><strong>What we found:</strong> The results varied — a lot — depending on which model, how the prompt was framed, and how much scaffolding we gave it.</li>
+        <li><strong>The uncomfortable part:</strong> In some cases, AI-generated work would likely receive a passing grade on the current rubric.</li>
+        <li><strong>The useful part:</strong> AI also helped us <em>find</em> confusing language and missing context in the assignments themselves.</li>
+      </ul>
+      <div class="highlight-box">
+        We'll go deeper on the pedagogical implications in <strong>Session 2</strong>. Today is about building your foundation so you can engage with those findings critically.
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 16: HOMEWORK -->
+  <div class="slide slide-standard">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">06</span>
+      <h2>Before Session 2: Your Homework</h2>
+    </div>
+    <div class="slide-body">
+      <span class="overline">Choose one — come ready to share what you found</span>
+      <div class="hw-grid">
+        <div class="hw-card">
+          <div class="hw-num">Option A</div>
+          <h3>Test Your Lab Assignment</h3>
+          <p>Provide AI with your lab protocols and sample data. How much of the assignment can it complete? What does it struggle with? What would a student need to actually understand to fix its errors?</p>
+        </div>
+        <div class="hw-card">
+          <div class="hw-num">Option B</div>
+          <h3>Improve Assignment Clarity</h3>
+          <p>Upload one of your existing lab assignments and ask AI to identify confusing language, missing context, or points of emphasis a student might miss. Does it find real issues?</p>
+        </div>
+        <div class="hw-card">
+          <div class="hw-num">Option C</div>
+          <h3>AI as TA</h3>
+          <p>Upload your lab documents and rubric, then ask AI to answer the most common questions your students ask you. Is the guidance accurate? Is it useful? What would you correct?</p>
+        </div>
+      </div>
+      <div class="highlight-box spacer">
+        <strong>Also:</strong> If you're setting up Claude Pro, do it this week. You'll want it for Session 2's hands-on work with lab reports.
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 17: REFLECTION PROMPTS -->
+  <div class="slide slide-dark">
+    <div class="ur-mark"><div class="ur-spider">UR</div><span>University of Richmond</span></div>
+    <div class="slide-header">
+      <span class="section-num">06</span>
+      <h2>Reflection Prompts</h2>
+    </div>
+    <div class="slide-body">
+      <span class="overline">Journal or just think through these before July 8</span>
+      <ul class="bullet-list">
+        <li>What surprised you most about what AI could (or couldn't) do with your assignment?</li>
+        <li>If a student used AI to help complete your lab report, at what point did they stop learning something important?</li>
+        <li>What part of your current assignments would be <em>impossible</em> for AI to fake — and is that by design?</li>
+        <li>What's one thing AI could genuinely help your students understand better that you struggle to reach all of them on?</li>
+        <li>What does "academic integrity" mean in a world where AI is freely available to everyone, including you?</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ SLIDE 18: CLOSE -->
+  <div class="slide slide-title">
+    <div class="ur-mark">
+      <div class="ur-spider">UR</div>
+      <span>University of Richmond</span>
+    </div>
+    <div class="title-inner">
+      <div class="eyebrow">Session 1 — Complete</div>
+      <h1>Questions &amp;<br>Open Discussion</h1>
+      <div class="subtitle">What are you leaving with? What do you want to dig into next time?</div>
+      <div class="meta-row">
+        <div class="meta-item">
+          <strong>Next Session</strong>
+          AI and Teaching: Exploring Biology Lab Reports
+        </div>
+        <div class="meta-item">
+          <strong>Date</strong>
+          Wednesday, July 8 · 1–2 pm ET · Gottwald D100
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /deck -->
+
+<!-- ── PROGRESS & COUNTER ── -->
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="slide-counter">1 / 18</div>
+<div id="nav-hint">← → arrow keys · Space · Click</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const fill = document.getElementById('progress-fill');
+  const counter = document.getElementById('slide-counter');
+  let current = 0;
+  const total = slides.length;
+
+  function goTo(n) {
+    if (n < 0 || n >= total) return;
+    slides[current].classList.remove('active');
+    current = n;
+    slides[current].classList.add('active');
+    fill.style.width = ((current + 1) / total * 100) + '%';
+    counter.textContent = (current + 1) + ' / ' + total;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') goTo(current + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goTo(current - 1);
+    if (e.key === 'Home') goTo(0);
+    if (e.key === 'End') goTo(total - 1);
+  });
+
+  document.getElementById('deck').addEventListener('click', e => {
+    const x = e.clientX / window.innerWidth;
+    goTo(x > 0.35 ? current + 1 : current - 1);
+  });
+
+  // touch
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) goTo(dx < 0 ? current + 1 : current - 1);
+  }, { passive: true });
+
+  goTo(0);
+</script>
+</body>
+</html>
